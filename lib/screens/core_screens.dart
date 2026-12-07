@@ -3390,6 +3390,9 @@ class ScanResultScreen extends StatelessWidget {
     };
     final score = prediction.riskScore;
     final isRoomCheck = prediction.scanType == 'hidden_camera';
+    // D-03 fix: wording must match the scanned channel (link vs message).
+    final isLinkScan =
+        prediction.scanType == 'url' || prediction.scanType == 'qr';
     final resultLabel = isRoomCheck
         ? switch (level) {
             ScanLevel.safe => 'No Indicators Found',
@@ -3408,15 +3411,27 @@ class ScanResultScreen extends StatelessWidget {
             ScanLevel.inconclusive =>
               'The available observations were insufficient to assess the room.',
           }
-        : switch (level) {
-            ScanLevel.safe =>
-              'No strong threat indicators were detected. This is not a guarantee that the website is safe.',
-            ScanLevel.suspicious => 'This website shows several warning signs.',
-            ScanLevel.dangerous =>
-              'This link is unsafe and may be a phishing attempt.',
-            ScanLevel.inconclusive =>
-              'There is not enough meaningful information to assess this content.',
-          };
+        : isLinkScan
+            ? switch (level) {
+                ScanLevel.safe =>
+                  'No strong threat indicators were detected. This is not a guarantee that the website is safe.',
+                ScanLevel.suspicious =>
+                  'This website shows several warning signs.',
+                ScanLevel.dangerous =>
+                  'This link is unsafe and may be a phishing attempt.',
+                ScanLevel.inconclusive =>
+                  'There is not enough meaningful information to assess this content.',
+              }
+            : switch (level) {
+                ScanLevel.safe =>
+                  'No strong threat indicators were detected. This is not a guarantee that the message is safe.',
+                ScanLevel.suspicious =>
+                  'This message shows several warning signs.',
+                ScanLevel.dangerous =>
+                  'This message is likely a scam or phishing attempt.',
+                ScanLevel.inconclusive =>
+                  'There is not enough meaningful information to assess this content.',
+              };
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
@@ -3474,13 +3489,18 @@ class ScanResultScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          LocalizedText(
+                          FittedBox(
+                            // D-04 fix: never wrap the status label
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: LocalizedText(
                             resultLabel,
                             style: TextStyle(
                               color: level.color,
                               fontSize: 30,
                               fontWeight: FontWeight.w800,
                             ),
+                          ),
                           ),
                           const SizedBox(height: 6),
                           LocalizedText(description,
@@ -3499,7 +3519,7 @@ class ScanResultScreen extends StatelessWidget {
                         ),
                         const LocalizedText('/100',
                             style: TextStyle(color: _muted)),
-                        const LocalizedText('Risk Score',
+                        const LocalizedText('Risk index',
                             style: TextStyle(color: _muted, fontSize: 11)),
                       ],
                     ),
@@ -3619,10 +3639,12 @@ class ScanResultScreen extends StatelessWidget {
                               : 'TF-IDF Logistic Regression',
                       color: level.color,
                     ),
+                    // D-03 fix: the 0-100 value is a heuristic index, not a
+                    // calibrated probability, so no separate "Confidence %" is shown.
                     _DetailRow(
                       icon: Icons.security,
-                      label: 'Confidence',
-                      value: '${(prediction.confidence * 100).round()}%',
+                      label: 'About this score',
+                      value: 'An index from 0 to 100, not a probability',
                       color: level.color,
                     ),
                     ...prediction.reasons.asMap().entries.map(
@@ -3895,6 +3917,76 @@ class _HistoryScreenState extends State<HistoryScreen> {
     setState(() => _history = ApiService.history(limit: 1000));
   }
 
+  Future<bool> _confirm(String title, String message, String action) async {
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: LocalizedText(title),
+        content: LocalizedText(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const LocalizedText('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: LocalizedText(action,
+                style: const TextStyle(color: Color(0xFFE31D2B))),
+          ),
+        ],
+      ),
+    );
+    return result ?? false;
+  }
+
+  Future<void> _deleteScan(int id) async {
+    final confirmed = await _confirm(
+      'Delete this scan?',
+      'The scan will be removed from your history. This cannot be undone.',
+      'Delete',
+    );
+    if (!confirmed) return;
+    try {
+      await ApiService.deleteScan(id);
+      if (!mounted) return;
+      _refresh();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: LocalizedText('Scan deleted')),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content:
+                LocalizedText('The scan could not be deleted. Try again.')),
+      );
+    }
+  }
+
+  Future<void> _clearHistory() async {
+    final confirmed = await _confirm(
+      'Clear all scan history?',
+      'Every saved scan will be removed. This cannot be undone.',
+      'Clear all',
+    );
+    if (!confirmed) return;
+    try {
+      await ApiService.clearScanHistory();
+      if (!mounted) return;
+      _refresh();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: LocalizedText('Scan history cleared')),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content:
+                LocalizedText('History could not be cleared. Try again.')),
+      );
+    }
+  }
+
   bool _matchesSelectedCategory(Map<String, dynamic> item) {
     final type = (item['scan_type'] as String? ?? '').toLowerCase();
     return switch (_filter) {
@@ -4096,13 +4188,26 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    LocalizedText(
-                      'Recent Scans ($total)',
-                      style: const TextStyle(
-                        color: _ink,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800,
-                      ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: LocalizedText(
+                            'Recent Scans ($total)',
+                            style: const TextStyle(
+                              color: _ink,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                        TextButton.icon(
+                          onPressed: _clearHistory,
+                          icon: const Icon(Icons.delete_sweep_outlined,
+                              color: Color(0xFFE31D2B)),
+                          label: const LocalizedText('Clear all',
+                              style: TextStyle(color: Color(0xFFE31D2B))),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 10),
                     ...items.map((item) {
@@ -4129,6 +4234,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           item['created_at'] as String,
                           level,
                         ),
+                        onDelete: item['id'] is int
+                            ? () => _deleteScan(item['id'] as int)
+                            : null,
                       );
                     }),
                     const SizedBox(height: 16),
@@ -4157,8 +4265,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
 }
 
 class HistoryTile extends StatelessWidget {
-  const HistoryTile({required this.entry, super.key});
+  const HistoryTile({required this.entry, this.onDelete, super.key});
   final (String, String, String, ScanLevel) entry;
+  final VoidCallback? onDelete;
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -4201,7 +4310,14 @@ class HistoryTile extends StatelessWidget {
           ),
           LocalizedText(entry.$3,
               style: const TextStyle(color: _muted, fontSize: 11)),
-          const Icon(Icons.chevron_right, color: _muted),
+          if (onDelete == null)
+            const Icon(Icons.chevron_right, color: _muted)
+          else
+            IconButton(
+              tooltip: AppLanguageController.translate('Delete scan'),
+              onPressed: onDelete,
+              icon: const Icon(Icons.delete_outline, color: _muted),
+            ),
         ],
       ),
     );
@@ -4567,6 +4683,72 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  Future<void> _deleteAccount() async {
+    final password = TextEditingController();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const LocalizedText('Delete your account?'),
+        content: SizedBox(
+          width: 420,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const LocalizedText(
+                  'Your account, scan history, chat messages, reports and settings will be permanently deleted. Enter your password to confirm.'),
+              const SizedBox(height: 12),
+              TextField(
+                controller: password,
+                obscureText: true,
+                decoration: InputDecoration(
+                    labelText: AppLanguageController.translate('Password')),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const LocalizedText('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const LocalizedText('Delete account',
+                style: TextStyle(color: Color(0xFFE31D2B))),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    if (password.text.length < 8) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content:
+                LocalizedText('Enter your password to delete the account.')),
+      );
+      return;
+    }
+    try {
+      await ApiService.deleteAccount(password.text);
+      if (!mounted) return;
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
+        (_) => false,
+      );
+    } catch (error) {
+      if (!mounted) return;
+      final wrongPassword = error.toString().contains('incorrect');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: LocalizedText(wrongPassword
+              ? 'The password is incorrect.'
+              : 'The account could not be deleted. Try again.'),
+        ),
+      );
+    }
+  }
+
   Future<void> _editProfile() async {
     final name = TextEditingController(text: _name);
     final email = TextEditingController(text: _email);
@@ -4846,6 +5028,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   side: const BorderSide(color: Color(0xFFFFB5B9)),
                   padding: const EdgeInsets.symmetric(vertical: 16),
                 ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              child: TextButton.icon(
+                onPressed: _deleteAccount,
+                icon: const Icon(Icons.person_remove_outlined,
+                    color: Color(0xFFE31D2B)),
+                label: const LocalizedText('Delete account',
+                    style: TextStyle(color: Color(0xFFE31D2B))),
               ),
             ),
           ],

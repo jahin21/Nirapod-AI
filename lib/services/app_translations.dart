@@ -1,6 +1,94 @@
 // Centralized application-owned translations shared across screens.
 // User content, URLs, account data, and scan evidence are deliberately excluded.
 const additionalTranslations = <String, Map<String, String>>{
+  'Delete scan': <String, String>{
+    'ms': 'Padam imbasan',
+    'bn': 'স্ক্যান মুছুন',
+  },
+  'Delete this scan?': <String, String>{
+    'ms': 'Padam imbasan ini?',
+    'bn': 'এই স্ক্যানটি মুছবেন?',
+  },
+  'The scan will be removed from your history. This cannot be undone.': <String, String>{
+    'ms': 'Imbasan akan dibuang daripada sejarah anda. Tindakan ini tidak boleh dibatalkan.',
+    'bn': 'স্ক্যানটি আপনার ইতিহাস থেকে সরিয়ে ফেলা হবে। এটি আর ফেরানো যাবে না।',
+  },
+  'Delete': <String, String>{
+    'ms': 'Padam',
+    'bn': 'মুছুন',
+  },
+  'Scan deleted': <String, String>{
+    'ms': 'Imbasan dipadam',
+    'bn': 'স্ক্যান মুছে ফেলা হয়েছে',
+  },
+  'The scan could not be deleted. Try again.': <String, String>{
+    'ms': 'Imbasan tidak dapat dipadam. Cuba lagi.',
+    'bn': 'স্ক্যানটি মোছা যায়নি। আবার চেষ্টা করুন।',
+  },
+  'Clear all': <String, String>{
+    'ms': 'Kosongkan semua',
+    'bn': 'সব মুছুন',
+  },
+  'Clear all scan history?': <String, String>{
+    'ms': 'Kosongkan semua sejarah imbasan?',
+    'bn': 'সব স্ক্যানের ইতিহাস মুছবেন?',
+  },
+  'Every saved scan will be removed. This cannot be undone.': <String, String>{
+    'ms': 'Semua imbasan yang disimpan akan dibuang. Tindakan ini tidak boleh dibatalkan.',
+    'bn': 'সংরক্ষিত সব স্ক্যান সরিয়ে ফেলা হবে। এটি আর ফেরানো যাবে না।',
+  },
+  'Scan history cleared': <String, String>{
+    'ms': 'Sejarah imbasan dikosongkan',
+    'bn': 'স্ক্যানের ইতিহাস মুছে ফেলা হয়েছে',
+  },
+  'History could not be cleared. Try again.': <String, String>{
+    'ms': 'Sejarah tidak dapat dikosongkan. Cuba lagi.',
+    'bn': 'ইতিহাস মোছা যায়নি। আবার চেষ্টা করুন।',
+  },
+  'Delete account': <String, String>{
+    'ms': 'Padam akaun',
+    'bn': 'অ্যাকাউন্ট মুছুন',
+  },
+  'Delete your account?': <String, String>{
+    'ms': 'Padam akaun anda?',
+    'bn': 'আপনার অ্যাকাউন্ট মুছবেন?',
+  },
+  'Your account, scan history, chat messages, reports and settings will be permanently deleted. Enter your password to confirm.': <String, String>{
+    'ms': 'Akaun, sejarah imbasan, mesej sembang, laporan dan tetapan anda akan dipadam secara kekal. Masukkan kata laluan anda untuk mengesahkan.',
+    'bn': 'আপনার অ্যাকাউন্ট, স্ক্যানের ইতিহাস, চ্যাট বার্তা, রিপোর্ট ও সেটিংস স্থায়ীভাবে মুছে ফেলা হবে। নিশ্চিত করতে আপনার পাসওয়ার্ড দিন।',
+  },
+  'Enter your password to delete the account.': <String, String>{
+    'ms': 'Masukkan kata laluan anda untuk memadam akaun.',
+    'bn': 'অ্যাকাউন্ট মুছতে আপনার পাসওয়ার্ড দিন।',
+  },
+  'The password is incorrect.': <String, String>{
+    'ms': 'Kata laluan tidak betul.',
+    'bn': 'পাসওয়ার্ড সঠিক নয়।',
+  },
+  'The account could not be deleted. Try again.': <String, String>{
+    'ms': 'Akaun tidak dapat dipadam. Cuba lagi.',
+    'bn': 'অ্যাকাউন্টটি মোছা যায়নি। আবার চেষ্টা করুন।',
+  },
+  // Added for D-03 (score labelling and channel-specific wording)
+  'Risk index': <String, String>{'ms': 'Indeks risiko', 'bn': 'ঝুঁকি সূচক'},
+  'About this score': <String, String>{'ms': 'Tentang skor ini', 'bn': 'এই স্কোর সম্পর্কে'},
+  'An index from 0 to 100, not a probability': <String, String>{
+    'ms': 'Indeks dari 0 hingga 100, bukan kebarangkalian',
+    'bn': '০ থেকে ১০০ পর্যন্ত একটি সূচক, সম্ভাবনা নয়',
+  },
+  'No strong threat indicators were detected. This is not a guarantee that the message is safe.':
+      <String, String>{
+    'ms': 'Tiada penunjuk ancaman yang kuat dikesan. Ini bukan jaminan bahawa mesej ini selamat.',
+    'bn': 'কোনো শক্তিশালী হুমকির লক্ষণ পাওয়া যায়নি। এটি বার্তাটি নিরাপদ হওয়ার নিশ্চয়তা নয়।',
+  },
+  'This message shows several warning signs.': <String, String>{
+    'ms': 'Mesej ini menunjukkan beberapa tanda amaran.',
+    'bn': 'এই বার্তায় একাধিক সতর্কতামূলক লক্ষণ রয়েছে।',
+  },
+  'This message is likely a scam or phishing attempt.': <String, String>{
+    'ms': 'Mesej ini berkemungkinan penipuan atau cubaan pancingan data.',
+    'bn': 'এই বার্তাটি সম্ভবত প্রতারণা বা ফিশিংয়ের চেষ্টা।',
+  },
   'Visual analysis': <String, String>{
     'ms': 'Analisis visual',
     'bn': 'ভিজ্যুয়াল বিশ্লেষণ',

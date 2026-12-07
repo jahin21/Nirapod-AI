@@ -1032,6 +1032,52 @@ def chat_history(user_id, limit=30):
     return [dict(row) for row in reversed(rows)]
 
 
+def delete_scan(user_id, scan_id):
+    """Delete one scan owned by the user. Returns False if it does not exist
+    or belongs to someone else (callers report both as not found)."""
+    with connection() as db:
+        row = db.execute(
+            "SELECT id FROM scans WHERE id = ? AND user_id = ?",
+            (scan_id, user_id),
+        ).fetchone()
+        if row is None:
+            return False
+        db.execute("DELETE FROM scans WHERE id = ? AND user_id = ?", (scan_id, user_id))
+    return True
+
+
+def clear_scan_history(user_id):
+    with connection() as db:
+        db.execute("DELETE FROM scans WHERE user_id = ?", (user_id,))
+
+
+def delete_user_account(user_id, password):
+    """Permanently delete the account and everything it owns after the
+    password is confirmed. Sessions are removed, so every token stops working."""
+    with connection() as db:
+        row = db.execute(
+            "SELECT password_hash, password_salt FROM users WHERE id = ?",
+            (user_id,),
+        ).fetchone()
+        if row is None or not secrets.compare_digest(
+            row["password_hash"],
+            _password_hash(password, row["password_salt"]),
+        ):
+            raise ValueError("The password is incorrect.")
+        for table in (
+            "scans",
+            "community_reports",
+            "chat_messages",
+            "notifications",
+            "support_tickets",
+            "user_settings",
+            "password_reset_tokens",
+            "sessions",
+        ):
+            db.execute(f"DELETE FROM {table} WHERE user_id = ?", (user_id,))
+        db.execute("DELETE FROM users WHERE id = ?", (user_id,))
+
+
 def clear_chat_history(user_id):
     with connection() as db:
         db.execute("DELETE FROM chat_messages WHERE user_id = ?", (user_id,))

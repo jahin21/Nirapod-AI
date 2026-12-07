@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "status": "promoted",
+  "model_version": "url-rf-host-20261124T014848Z+msg-en-bn-20261126T010120Z",
+  "promoted_at": "2026-11-24T01:48:48.539367+00:00",
+  "url_model": "promoted/url_model.joblib",
+  "url_canonicalisation": true,
+  "url_input": "host",
+  "url_model_floor": 45,
+  "decision_threshold": 0.8481522189743944,
+  "evidence": "promoted/promotion_report.json",
+  "notes": "URL: website-address Random Forest. Message: word+char TF-IDF logistic regression trained on Mishra & Soni (2022) English and BanglaBarta (2025) Bengali smishing data; floor 45 above the validation threshold.",
+  "message_model": "promoted/message_model.joblib",
+  "message_model_floor": 45,
+  "message_threshold": 0.773
+}

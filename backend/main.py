@@ -44,6 +44,9 @@ from database import (
     save_chat_message,
     chat_history,
     clear_chat_history,
+    clear_scan_history,
+    delete_scan,
+    delete_user_account,
     create_password_reset,
     reset_password,
 )
@@ -188,6 +191,10 @@ class RegisterRequest(BaseModel):
         max_length=200,
         pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$",
     )
+    password: str = Field(min_length=8, max_length=200)
+
+
+class DeleteAccountRequest(BaseModel):
     password: str = Field(min_length=8, max_length=200)
 
 
@@ -829,6 +836,34 @@ def history(
         ),
         "total": scan_count(user["id"], scan_types=scan_types, search=search),
     }
+
+
+@app.delete("/history/{scan_id}")
+def delete_history_item(scan_id: int, authorization: str | None = Header(default=None)):
+    user = require_user(authorization)
+    if not delete_scan(user["id"], scan_id):
+        raise HTTPException(status_code=404, detail="Scan not found.")
+    return {"status": "deleted"}
+
+
+@app.delete("/history")
+def clear_history(authorization: str | None = Header(default=None)):
+    user = require_user(authorization)
+    clear_scan_history(user["id"])
+    return {"status": "cleared"}
+
+
+@app.post("/account/delete")
+def delete_account(
+    request: DeleteAccountRequest,
+    authorization: str | None = Header(default=None),
+):
+    user = require_user(authorization)
+    try:
+        delete_user_account(user["id"], request.password)
+    except ValueError as error:
+        raise HTTPException(status_code=403, detail=str(error)) from error
+    return {"status": "account_deleted"}
 
 
 @app.get("/analytics")

@@ -579,6 +579,41 @@ class ApiService {
     return jsonDecode(response.body) as Map<String, dynamic>;
   }
 
+  static Future<void> deleteScan(int id) async {
+    final response = await http
+        .delete(Uri.parse('$baseUrl/history/$id'), headers: _headers)
+        .timeout(const Duration(seconds: 10));
+    if (response.statusCode != 200) {
+      throw Exception('Scan could not be deleted');
+    }
+  }
+
+  static Future<void> clearScanHistory() async {
+    final response = await http
+        .delete(Uri.parse('$baseUrl/history'), headers: _headers)
+        .timeout(const Duration(seconds: 10));
+    if (response.statusCode != 200) {
+      throw Exception('Scan history could not be cleared');
+    }
+  }
+
+  static Future<void> deleteAccount(String password) async {
+    final response = await http
+        .post(
+          Uri.parse('$baseUrl/account/delete'),
+          headers: _headers,
+          body: jsonEncode({'password': password}),
+        )
+        .timeout(const Duration(seconds: 15));
+    if (response.statusCode == 403) {
+      throw Exception('The password is incorrect.');
+    }
+    if (response.statusCode != 200) {
+      throw Exception('Account could not be deleted');
+    }
+    authToken = null;
+  }
+
   static Future<void> clearChatHistory() async {
     final response = await http
         .delete(Uri.parse('$baseUrl/chat/history'), headers: _headers)

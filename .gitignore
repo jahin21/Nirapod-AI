@@ -56,6 +56,8 @@ app.*.map.json
 *.env
 !.env.example
 backend/.env
+backend/safebrowsing_key.txt
+safebrowsing_key.txt
 
 # Backend virtual environment (large, machine-specific)
 .venv/

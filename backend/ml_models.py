@@ -64,6 +64,25 @@ KNOWN_BRANDS = {
     "whatsapp": "whatsapp.com",
 }
 
+# Domains and brand top-level domains operated by the brands themselves. Without
+# this list the look-alike rule flagged the brands' own infrastructure
+# (for example googlevideo.com or microsoftonline.com) as impersonation.
+BRAND_OWNED_DOMAINS = {
+    "google": {"google.com", "googlevideo.com", "googleapis.com", "googleusercontent.com",
+               "google-analytics.com", "googlesyndication.com", "googledomains.com",
+               "googletagmanager.com", "googleadservices.com", "gstatic.com", "youtube.com"},
+    "microsoft": {"microsoft.com", "microsoftonline.com", "live.com", "office.com",
+                  "outlook.com", "azure.com", "windowsupdate.com", "bing.com"},
+    "apple": {"apple.com", "apple-dns.net", "icloud.com", "mzstatic.com", "apple-cloudkit.com"},
+    "amazon": {"amazon.com", "amazonaws.com", "amazonvideo.com", "amazon-adsystem.com",
+               "amazon.dev", "media-amazon.com", "ssl-images-amazon.com"},
+    "paypal": {"paypal.com", "paypalobjects.com"},
+    "maybank": {"maybank2u.com.my", "maybank.com"},
+    "facebook": {"facebook.com", "facebook.net", "fbcdn.net", "fb.com"},
+    "instagram": {"instagram.com", "cdninstagram.com"},
+    "whatsapp": {"whatsapp.com", "whatsapp.net"},
+}
+
 HIGH_RISK_TLDS = {
     "click", "top", "xyz", "zip", "mov", "work", "support", "country",
     "gq", "tk", "ml", "cf", "ga",
@@ -75,6 +94,26 @@ def normalize_url(value):
     if not value.startswith(("http://", "https://")):
         value = f"https://{value}"
     return value
+
+
+def canonical_url(value):
+    """Remove formatting artefacts ("www.", trailing slashes, host case) that a
+    model can learn as a dataset shortcut. Used only with promoted models that
+    were trained on canonicalised URLs (manifest flag url_canonicalisation)."""
+    parsed = urlparse(normalize_url(value))
+    host = (parsed.hostname or "").lower()
+    if host.startswith("www."):
+        host = host[4:]
+    query = ("?" + parsed.query) if parsed.query else ""
+    return f"{parsed.scheme.lower()}://{host}{parsed.path.rstrip('/')}{query}"
+
+
+def host_url(value):
+    """Website address only (scheme + host). PhiUSIIL's legitimate URLs never
+    contain a path, so a model trained on full URLs learns "has a path =
+    phishing". Path-level warning signs are handled by the rules instead."""
+    parsed = urlparse(canonical_url(value))
+    return f"{parsed.scheme}://{(parsed.hostname or '').lower()}"
 
 
 def url_features(value):
@@ -205,6 +244,12 @@ class DetectionModels:
     def __init__(self):
         self.model_version = "embedded-baseline-v1"
         self.model_source = "embedded_fallback"
+        self.url_canonicalisation = False
+        self.url_input = "full"
+        self.url_model_floor = 0
+        self.url_threshold = 1.01
+        self.message_model_floor = 0
+        self.message_threshold = 1.01
         self.url_model = RandomForestClassifier(
             n_estimators=160,
             max_depth=8,
@@ -266,6 +311,12 @@ class DetectionModels:
             for attribute, model in loaded_models.items():
                 setattr(self, attribute, model)
             self.model_version = str(manifest["model_version"])
+            self.url_canonicalisation = bool(manifest.get("url_canonicalisation", False))
+            self.url_input = str(manifest.get("url_input", "full"))
+            self.url_model_floor = int(manifest.get("url_model_floor", 0))
+            self.url_threshold = float(manifest.get("decision_threshold", 1.01))
+            self.message_model_floor = int(manifest.get("message_model_floor", 0))
+            self.message_threshold = float(manifest.get("message_threshold", 1.01))
             self.model_source = "offline_validated_artifact:" + ",".join(
                 loaded_models
             )
@@ -273,6 +324,12 @@ class DetectionModels:
             # A corrupt or incompatible candidate must never prevent startup.
             self.model_version = "embedded-baseline-v1"
             self.model_source = "embedded_fallback"
+            self.url_canonicalisation = False
+            self.url_input = "full"
+            self.url_model_floor = 0
+            self.url_threshold = 1.01
+            self.message_model_floor = 0
+            self.message_threshold = 1.01
 
     @staticmethod
     def _classification(risk):
@@ -284,7 +341,13 @@ class DetectionModels:
 
     def predict_url(self, value):
         normalized = normalize_url(value)
-        probability = float(self.url_model.predict_proba([url_features(normalized)])[0][1])
+        if self.url_input == "host":
+            model_input = host_url(normalized)
+        elif self.url_canonicalisation:
+            model_input = canonical_url(normalized)
+        else:
+            model_input = normalized
+        probability = float(self.url_model.predict_proba([url_features(model_input)])[0][1])
         parsed = urlparse(normalized)
         host = (parsed.hostname or "").lower().strip(".")
         domain = registered_domain(host)
@@ -319,6 +382,9 @@ class DetectionModels:
                 0.0,
                 ["The destination is not a valid public website address"],
             )
+        if parsed.username or parsed.password:
+            risk_floors.append(75)
+            reasons.append("The link hides a username or password before the real website address")
         if parsed.scheme != "https":
             risk_floors.append(45)
             reasons.append("The website does not use an encrypted HTTPS connection")
@@ -326,13 +392,13 @@ class DetectionModels:
             risk_floors.append(75)
             reasons.append("The link uses an IP address instead of a recognizable domain")
         matched = [word for word in SUSPICIOUS_WORDS if word in lowered]
-        if matched:
-            risk_floors.append(42)
-            reasons.append(f"Suspicious terms detected: {', '.join(matched[:3])}")
         if host.count(".") >= 3:
             risk_floors.append(45)
             reasons.append("The domain contains an unusually high number of subdomains")
-        if any(shortener in host for shortener in SHORTENERS):
+        # Match the shortener's own domain exactly. A substring test matched
+        # "t.co" inside "microsoft.com" and similar legitimate hosts.
+        is_shortener = any(host == s or host.endswith("." + s) for s in SHORTENERS)
+        if is_shortener and parsed.path.strip("/"):
             risk_floors.append(55)
             reasons.append("The destination is hidden behind a URL-shortening service")
         if host.startswith("xn--") or ".xn--" in host:
@@ -374,12 +440,37 @@ class DetectionModels:
                 ),
                 None,
             )
-            if domain != official_domain and suspicious_label:
+            owned = BRAND_OWNED_DOMAINS.get(brand, {official_domain})
+            brand_tld = host == brand or host.endswith("." + brand)
+            # A brand's own country domains (google.de, google.com.hk) are not
+            # impersonation; abused free TLDs (for example .tk) stay suspicious.
+            domain_labels = domain.split(".")
+            country_domain = (
+                domain_labels[0] == brand
+                and len(domain_labels[-1]) == 2
+                and domain_labels[-1] not in HIGH_RISK_TLDS
+                and (len(domain_labels) == 2 or domain_labels[1] in ("com", "co"))
+            )
+            brand_tld = brand_tld or country_domain
+            if domain != official_domain and domain not in owned and not brand_tld and suspicious_label:
                 risk_floors.append(78)
                 reasons.append(
                     f"The domain resembles {brand.title()} but is not its official domain"
                 )
                 break
+
+        # Words such as "login" or "update" appear on many legitimate pages.
+        # On their own they are reported but do not raise a warning; together
+        # with another structural indicator they do.
+        if matched:
+            risk_floors.append(42 if reasons else 30)
+            reasons.append(f"Suspicious terms detected: {', '.join(matched[:3])}")
+
+        # A promoted, externally validated model may raise a warning when its
+        # score passes the threshold fixed on validation data.
+        if self.url_model_floor and probability >= self.url_threshold:
+            risk_floors.append(self.url_model_floor)
+            reasons.append("The validated URL model rates this website address as likely phishing")
 
         resolves = domain_resolves(host) if host and "." in host else False
         if not resolves:
@@ -477,6 +568,12 @@ class DetectionModels:
             risk_floors.append(65)
         elif indicator_count >= 3:
             risk_floors.append(85)
+
+        # A promoted message model validated on phishing-specific data may
+        # raise a warning once its score passes the validation threshold.
+        if self.message_model_floor and probability >= self.message_threshold:
+            risk_floors.append(self.message_model_floor)
+            reasons.append("The validated message model rates this text as likely phishing")
 
         credential_request = any("passwords, OTPs" in reason for reason in reasons)
         action_request = any("click, verify" in reason for reason in reasons)
