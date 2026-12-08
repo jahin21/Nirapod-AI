@@ -12,12 +12,13 @@ import time
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
-from fastapi import FastAPI, Header, HTTPException, Request as FastAPIRequest
+from fastapi import Response, FastAPI, Header, HTTPException, Request as FastAPIRequest
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, HttpUrl
 
 from database import (
+    connection as db_connection,
     export_all_data,
     get_profile,
     get_user_profile,
@@ -481,9 +482,19 @@ def prediction_response(scan_type, content, prediction, user_id=None):
 
 
 @app.get("/health")
-def health():
+def health(response: Response):
+    # A tiny query on every health check keeps the free Supabase database active
+    # (free projects pause after a week without activity) and reports if it is down.
+    try:
+        with db_connection() as db:
+            db.execute("SELECT 1")
+        database_ok = True
+    except Exception:
+        database_ok = False
+        response.status_code = 503
     return {
-        "status": "ok",
+        "status": "ok" if database_ok else "degraded",
+        "database_ok": database_ok,
         "api_version": 15,
         "chatbot_version": "full-localization-v6",
         "models": ["url-hybrid", "message-nlp"],
