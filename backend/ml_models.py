@@ -9,6 +9,7 @@ from functools import lru_cache
 from concurrent.futures import ThreadPoolExecutor, TimeoutError
 from difflib import SequenceMatcher
 from urllib.error import HTTPError, URLError
+import threat_intel
 from urllib.parse import urlencode
 from urllib.request import urlopen
 from urllib.parse import urlparse
@@ -491,6 +492,20 @@ class DetectionModels:
             )
         elif google_threats == []:
             reasons.append("No match was found in Google Safe Browsing threat lists")
+
+        # Threat intelligence (fails open; a missing source is never a safe signal).
+        if not verified_safe and not host_is_ip:
+            if threat_intel.in_phishing_feed(normalized):
+                risk_floors.append(98)
+                reasons.append("This link is listed in the live OpenPhish phishing feed")
+            age = threat_intel.domain_age_days(normalized)
+            if age is not None and age <= 30:
+                risk_floors.append(72)
+                reasons.append(f"The website address was registered only {age} day{'s' if age != 1 else ''} ago")
+            elif age is not None and age <= 365:
+                risk_floors.append(50)
+                months = max(1, round(age / 30))
+                reasons.append(f"The website address is new (registered about {months} month{'s' if months != 1 else ''} ago)")
 
         # Being unknown is also not evidence of phishing. Report the limits of
         # the scan without manufacturing a warning-level score.

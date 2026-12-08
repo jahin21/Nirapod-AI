@@ -50,6 +50,7 @@ from database import (
     create_password_reset,
     reset_password,
 )
+import threat_intel
 from ml_models import DetectionModels
 from chatbot import answer_question
 from mailer import password_reset_email_configured, send_password_reset_email
@@ -69,6 +70,7 @@ allowed_origins = [
 @asynccontextmanager
 async def lifespan(_app):
     initialize_database()
+    threat_intel.start_background_feed()
     yield
 
 
@@ -482,7 +484,7 @@ def prediction_response(scan_type, content, prediction, user_id=None):
 def health():
     return {
         "status": "ok",
-        "api_version": 14,
+        "api_version": 15,
         "chatbot_version": "full-localization-v6",
         "models": ["url-hybrid", "message-nlp"],
         "model_version": models.model_version,
@@ -494,6 +496,10 @@ def health():
             else "not_configured"
         ),
         "chatbot": "openai" if os.getenv("OPENAI_API_KEY") else "local",
+        "threat_intel": {
+            "domain_age_rdap": "on" if threat_intel.ENABLED else "off",
+            "openphish_feed": threat_intel.feed_status(),
+        },
         "password_reset_email": (
             "configured" if password_reset_email_configured() else "not_configured"
         ),
