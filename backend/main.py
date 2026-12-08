@@ -481,16 +481,27 @@ def prediction_response(scan_type, content, prediction, user_id=None):
     return response
 
 
-@app.get("/health")
+_db_check_at = -1e9
+_db_check_ok = False
+
+
+@app.api_route("/health", methods=["GET", "HEAD"])
 def health(response: Response):
     # A tiny query on every health check keeps the free Supabase database active
     # (free projects pause after a week without activity) and reports if it is down.
-    try:
-        with db_connection() as db:
-            db.execute("SELECT 1")
-        database_ok = True
-    except Exception:
-        database_ok = False
+    # Render's own health probe calls this every few seconds, so the database is
+    # queried at most once a minute and the last result is reused in between.
+    global _db_check_at, _db_check_ok
+    if time.monotonic() - _db_check_at > 60:
+        try:
+            with db_connection() as db:
+                db.execute("SELECT 1")
+            _db_check_ok = True
+        except Exception:
+            _db_check_ok = False
+        _db_check_at = time.monotonic()
+    database_ok = _db_check_ok
+    if not database_ok:
         response.status_code = 503
     return {
         "status": "ok" if database_ok else "degraded",
