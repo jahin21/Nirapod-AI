@@ -4299,14 +4299,16 @@ class HistoryTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                LocalizedText(
-                  entry.$1,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style:
-                      const TextStyle(color: _ink, fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 3),
+                if (entry.$1.trim().isNotEmpty) ...[
+                  LocalizedText(
+                    entry.$1,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        color: _ink, fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 3),
+                ],
                 LocalizedText(
                   '${entry.$2} · ${friendlyTime(entry.$3)}',
                   maxLines: 1,
@@ -4760,6 +4762,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _editProfile() async {
     final name = TextEditingController(text: _name);
     final email = TextEditingController(text: _email);
+    final currentPassword = TextEditingController();
     final save = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -4781,6 +4784,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 decoration: InputDecoration(
                     labelText:
                         AppLanguageController.translate('Email address')),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: currentPassword,
+                obscureText: true,
+                decoration: InputDecoration(
+                  labelText:
+                      AppLanguageController.translate('Current password'),
+                  helperText: AppLanguageController.translate(
+                      'Only needed if you change your email'),
+                ),
               ),
             ],
           ),
@@ -4806,6 +4820,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final profile = await ApiService.updateProfile(
         name: name.text.trim(),
         email: email.text.trim(),
+        currentPassword: currentPassword.text,
       );
       if (!mounted) return;
       setState(() {
@@ -4816,15 +4831,162 @@ class _ProfileScreenState extends State<ProfileScreen> {
         const SnackBar(
             content: LocalizedText('Profile saved to the database.')),
       );
-    } catch (_) {
+    } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content:
-                  LocalizedText('Could not save profile. Check the backend.')),
-        );
+        final text = error.toString();
+        final message = text.contains('PASSWORD_REQUIRED')
+            ? 'Enter your current password to change your email.'
+            : text.contains('EMAIL_TAKEN')
+                ? 'This email is already used by another account.'
+                : 'Could not save profile. Try again.';
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: LocalizedText(message)));
       }
     }
+  }
+
+  Future<void> _securityOptions() async {
+    final choice = await showModalBottomSheet<int>(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.password_rounded),
+              title: const LocalizedText('Change password'),
+              subtitle: const LocalizedText(
+                  'Signs you out on every other device'),
+              onTap: () => Navigator.pop(sheetContext, 0),
+            ),
+            ListTile(
+              leading: const Icon(Icons.devices_other_rounded),
+              title: const LocalizedText('Sign out of all devices'),
+              subtitle: const LocalizedText(
+                  'Use this if you think someone else is signed in'),
+              onTap: () => Navigator.pop(sheetContext, 1),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (choice == 0) await _changePassword();
+    if (choice == 1) await _signOutEverywhere();
+  }
+
+  Future<void> _changePassword() async {
+    final current = TextEditingController();
+    final next = TextEditingController();
+    final confirm = TextEditingController();
+    final save = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const LocalizedText('Change password'),
+        content: SizedBox(
+          width: 420,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: current,
+                obscureText: true,
+                decoration: InputDecoration(
+                    labelText:
+                        AppLanguageController.translate('Current password')),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: next,
+                obscureText: true,
+                decoration: InputDecoration(
+                    labelText: AppLanguageController.translate(
+                        'New password (at least 8 characters)')),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: confirm,
+                obscureText: true,
+                decoration: InputDecoration(
+                    labelText: AppLanguageController.translate(
+                        'Confirm new password')),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const LocalizedText('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const LocalizedText('Change'),
+          ),
+        ],
+      ),
+    );
+    if (save != true || !mounted) return;
+    String? problem;
+    if (next.text.length < 8) {
+      problem = 'The new password must have at least 8 characters.';
+    } else if (next.text != confirm.text) {
+      problem = 'The new passwords do not match.';
+    }
+    if (problem == null) {
+      try {
+        await ApiService.changePassword(
+          currentPassword: current.text,
+          newPassword: next.text,
+        );
+      } catch (error) {
+        final text = error.toString();
+        problem = text.contains('WRONG_PASSWORD')
+            ? 'The current password is incorrect.'
+            : text.contains('TOO_MANY')
+                ? 'Too many attempts. Please wait five minutes.'
+                : 'The password could not be changed. Try again.';
+      }
+    }
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: LocalizedText(problem ??
+          'Password changed. Other devices have been signed out.'),
+    ));
+  }
+
+  Future<void> _signOutEverywhere() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const LocalizedText('Sign out of all devices?'),
+        content: const LocalizedText(
+            'You will be signed out here and on every other phone or computer.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const LocalizedText('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const LocalizedText('Sign out everywhere'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      await ApiService.logoutAllDevices();
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: LocalizedText('Could not sign out. Try again.')));
+      return;
+    }
+    if (!mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
+      (_) => false,
+    );
   }
 
   Future<void> _exportData() async {
@@ -4882,7 +5044,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         'Account Information',
         'Update your personal information'
       ),
-      (Icons.lock_outline, 'Security', 'Manage password and 2FA'),
+      (Icons.lock_outline, 'Security', 'Change password and sign out devices'),
       (
         Icons.notifications_none,
         'Notifications',
@@ -4976,7 +5138,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               items: accountItems,
               onTap: (index) {
                 if (index == 0) _editProfile();
-                if (index == 1) _open(context, const SettingsScreen());
+                if (index == 1) _securityOptions();
                 if (index == 2) _open(context, const NotificationsScreen());
                 if (index == 3) _open(context, const SettingsScreen());
                 if (index == 4) {
@@ -5003,7 +5165,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   'Get help and find answers'
                 ),
                 (Icons.star_outline, 'Rate Us', 'Share your experience'),
-                (Icons.info_outline, 'About Nirapod AI', 'Version 1.0.0'),
+                (Icons.info_outline, 'About Nirapod AI', 'Version 1.1.0'),
+                (
+                  Icons.privacy_tip_outlined,
+                  'Privacy notice',
+                  'What is stored and what is checked online'
+                ),
               ],
               onTap: (index) {
                 if (index == 0) _open(context, const HelpCenterScreen());
@@ -5014,6 +5181,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   );
                 }
                 if (index == 2) _open(context, const AboutAppScreen());
+                if (index == 3) {
+                  _informationDialog(
+                    'Privacy notice',
+                    'Scan history keeps only the scan type, the result, the '
+                        'reasons and the time. The text of messages, emails and '
+                        'screenshots is never stored; for links only the website '
+                        'address is kept. Screenshots and QR codes are read on '
+                        'your phone.\n\nTo check a link, the server looks up the '
+                        'website address in public services: DNS, the domain '
+                        'registration record (RDAP), the OpenPhish phishing list '
+                        'and an IP-location service (ipwho.is). Your name and '
+                        'email are never sent to them.\n\nYou can delete any '
+                        'scan, clear your history, export your data or delete '
+                        'your account from this screen and History.',
+                  );
+                }
               },
             ),
             const SizedBox(height: 18),

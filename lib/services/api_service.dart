@@ -187,6 +187,10 @@ class ApiService {
           body: jsonEncode({'content': content}),
         )
         .timeout(const Duration(seconds: 15));
+    if (response.statusCode == 429) {
+      throw Exception(
+          'You are scanning too often. Please wait a minute and try again.');
+    }
     if (response.statusCode != 200) {
       throw Exception('Scan failed (${response.statusCode})');
     }
@@ -445,16 +449,68 @@ class ApiService {
   static Future<Map<String, dynamic>> updateProfile({
     required String name,
     required String email,
+    String? currentPassword,
   }) async {
     final response = await http
         .put(
           Uri.parse('$baseUrl/profile'),
           headers: _headers,
-          body: jsonEncode({'name': name, 'email': email}),
+          body: jsonEncode({
+            'name': name,
+            'email': email,
+            if (currentPassword != null && currentPassword.isNotEmpty)
+              'current_password': currentPassword,
+          }),
         )
         .timeout(const Duration(seconds: 10));
+    if (response.statusCode == 403) {
+      throw Exception('PASSWORD_REQUIRED');
+    }
+    if (response.statusCode == 409) {
+      throw Exception('EMAIL_TAKEN');
+    }
     if (response.statusCode != 200) throw Exception('Profile update failed');
     return jsonDecode(response.body) as Map<String, dynamic>;
+  }
+
+  /// Changes the password. The server signs out every device and returns a
+  /// new session for this one.
+  static Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final response = await http
+        .post(
+          Uri.parse('$baseUrl/account/change-password'),
+          headers: _headers,
+          body: jsonEncode({
+            'current_password': currentPassword,
+            'new_password': newPassword,
+          }),
+        )
+        .timeout(const Duration(seconds: 15));
+    if (response.statusCode == 403) {
+      throw Exception('WRONG_PASSWORD');
+    }
+    if (response.statusCode == 429) {
+      throw Exception('TOO_MANY');
+    }
+    if (response.statusCode != 200) {
+      throw Exception('Password could not be changed');
+    }
+    final body = jsonDecode(response.body) as Map<String, dynamic>;
+    authToken = body['token'] as String;
+  }
+
+  /// Signs out every device, including this one.
+  static Future<void> logoutAllDevices() async {
+    final response = await http
+        .post(Uri.parse('$baseUrl/auth/logout-all'), headers: _headers)
+        .timeout(const Duration(seconds: 10));
+    if (response.statusCode != 200) {
+      throw Exception('Could not sign out all devices');
+    }
+    authToken = null;
   }
 
   static Future<String> exportData() async {

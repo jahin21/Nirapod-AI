@@ -1,5 +1,4 @@
 from contextlib import asynccontextmanager
-from collections import defaultdict, deque
 from datetime import datetime, timezone
 from functools import lru_cache
 import ipaddress
@@ -15,7 +14,7 @@ from urllib.request import Request, urlopen
 from fastapi import Response, FastAPI, Header, HTTPException, Request as FastAPIRequest
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field, HttpUrl
+from pydantic import BaseModel, Field, HttpUrl, field_validator
 
 from database import (
     connection as db_connection,
@@ -50,7 +49,11 @@ from database import (
     delete_user_account,
     create_password_reset,
     reset_password,
+    change_password,
+    revoke_all_sessions,
 )
+import security
+from security import client_ip
 import threat_intel
 from ml_models import DetectionModels
 from chatbot import answer_question
@@ -75,11 +78,16 @@ async def lifespan(_app):
     yield
 
 
+_docs_enabled = os.getenv("NIRAPOD_ENABLE_DOCS", "").lower() == "true"
 app = FastAPI(
     title="Nirapod AI API",
-    version="1.0.0",
+    version="1.1.0",
     lifespan=lifespan,
+    docs_url="/docs" if _docs_enabled else None,
+    redoc_url="/redoc" if _docs_enabled else None,
+    openapi_url="/openapi.json" if _docs_enabled else None,
 )
+MAX_BODY_BYTES = 256 * 1024
 
 app.add_middleware(
     CORSMiddleware,
@@ -90,49 +98,79 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-_auth_attempts = defaultdict(deque)
-_auth_attempts_lock = threading.Lock()
+def _too_many(message, retry_after):
+    return JSONResponse(
+        status_code=429,
+        content={"detail": message},
+        headers={"Retry-After": str(max(1, int(retry_after)))},
+    )
 
 
 @app.middleware("http")
-async def limit_auth_attempts(request: FastAPIRequest, call_next):
-    """Limit authentication abuse without penalizing successful sign-ins."""
-    limited_paths = {
-        "/auth/login",
-        "/auth/register",
-        "/auth/password-reset/request",
-        "/auth/password-reset/confirm",
-    }
-    if request.url.path not in limited_paths:
-        return await call_next(request)
-    trust_proxy = os.getenv("NIRAPOD_TRUST_PROXY_HEADERS", "").lower() == "true"
-    forwarded = request.headers.get("x-forwarded-for", "").split(",", 1)[0].strip()
-    client_ip = (
-        forwarded
-        if trust_proxy and forwarded
-        else (request.client.host if request.client else "unknown")
-    )
-    key = (client_ip, request.url.path)
-    now = time.monotonic()
-    with _auth_attempts_lock:
-        attempts = _auth_attempts[key]
-        while attempts and now - attempts[0] > 300:
-            attempts.popleft()
-        if len(attempts) >= 10:
-            return JSONResponse(
-                status_code=429,
-                content={"detail": "Too many attempts. Please wait five minutes."},
-                headers={"Retry-After": "300"},
-            )
+async def security_middleware(request: FastAPIRequest, call_next):
+    """Body-size cap, authentication rate limits and security headers."""
+    length = request.headers.get("content-length")
+    if length is not None:
+        try:
+            if int(length) > MAX_BODY_BYTES:
+                return JSONResponse(status_code=413, content={"detail": "Request is too large."})
+        except ValueError:
+            return JSONResponse(status_code=400, content={"detail": "Invalid Content-Length."})
+    elif request.method in ("POST", "PUT", "PATCH") and request.headers.get("transfer-encoding"):
+        # Streamed bodies of unknown size are refused; the app always sends a length.
+        return JSONResponse(status_code=411, content={"detail": "Content-Length is required."})
+
+    path = request.url.path
+    ip = client_ip(request)
+    auth_paths = {"/auth/login", "/auth/register", "/auth/password-reset/request",
+                  "/auth/password-reset/confirm", "/account/change-password"}
+    if path in auth_paths:
+        key = f"{ip}|{path}"
+        if security.AUTH_FAILURES_PER_IP.blocked(key):
+            return _too_many("Too many attempts. Please wait five minutes.",
+                             security.AUTH_FAILURES_PER_IP.retry_after(key))
+        if path == "/auth/register" and security.REGISTRATIONS_PER_IP.blocked(ip):
+            return _too_many("Too many new accounts from this network. Try again later.",
+                             security.REGISTRATIONS_PER_IP.retry_after(ip))
+        if path == "/auth/password-reset/request" and security.RESET_REQUESTS_PER_IP.hit(ip):
+            return _too_many("Too many reset requests. Try again later.",
+                             security.RESET_REQUESTS_PER_IP.retry_after(ip))
+
     response = await call_next(request)
-    count_attempt = (
-        request.url.path == "/auth/password-reset/request"
-        or response.status_code >= 400
-    )
-    if count_attempt:
-        with _auth_attempts_lock:
-            _auth_attempts[key].append(time.monotonic())
+
+    if path in auth_paths and response.status_code >= 400 and response.status_code != 429:
+        security.AUTH_FAILURES_PER_IP.add(f"{ip}|{path}")
+    if path == "/auth/register" and response.status_code < 400:
+        security.REGISTRATIONS_PER_IP.add(ip)
+
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    response.headers.setdefault("Cache-Control", "no-store")
+    response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
     return response
+
+
+def enforce_user_limit(user_id, *limiters):
+    for limiter in limiters:
+        key = str(user_id)
+        if limiter.blocked(key):
+            raise HTTPException(
+                status_code=429,
+                detail="You are doing that too often. Please wait a moment and try again.",
+                headers={"Retry-After": str(limiter.retry_after(key))},
+            )
+    for limiter in limiters:
+        limiter.add(str(user_id))
+
+
+_JSON_LIMIT = 4000
+
+
+def _small_dict(value, name):
+    if len(json.dumps(value, default=str)) > _JSON_LIMIT:
+        raise ValueError(f"{name} is too large")
+    return value
 
 
 class ScanRequest(BaseModel):
@@ -163,6 +201,18 @@ class RoomCheckRequest(BaseModel):
     stage_a_result: dict = Field(default_factory=dict)
     stage_b_result: dict = Field(default_factory=dict)
 
+    @field_validator("stage_a_result", "stage_b_result")
+    @classmethod
+    def _bounded_stage(cls, value):
+        return _small_dict(value, "Stage result")
+
+    @field_validator("network_findings", "bluetooth_findings")
+    @classmethod
+    def _bounded_findings(cls, value):
+        for item in value:
+            _small_dict(item, "Finding")
+        return value
+
 
 class WifiSafetyRequest(BaseModel):
     ssid: str = Field(min_length=1, max_length=100)
@@ -170,6 +220,13 @@ class WifiSafetyRequest(BaseModel):
     rssi: int | None = Field(default=None, ge=-127, le=0)
     frequency_mhz: int | None = Field(default=None, ge=0, le=100000)
     network_findings: list[dict] = Field(default_factory=list, max_length=254)
+
+    @field_validator("network_findings")
+    @classmethod
+    def _bounded_findings(cls, value):
+        for item in value:
+            _small_dict(item, "Finding")
+        return value
 
 
 class ReportRequest(BaseModel):
@@ -185,6 +242,12 @@ class ProfileRequest(BaseModel):
         max_length=200,
         pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$",
     )
+    current_password: str | None = Field(default=None, max_length=200)
+
+
+class ChangePasswordRequest(BaseModel):
+    current_password: str = Field(min_length=1, max_length=200)
+    new_password: str = Field(min_length=8, max_length=200)
 
 
 class RegisterRequest(BaseModel):
@@ -403,12 +466,13 @@ def predict_qr_payload(content: str):
     if value.startswith(("000201", "000202")):
         if _valid_emv_payment_qr(value):
             return (
-                "safe",
-                8,
-                0.96,
+                "inconclusive",
+                30,
+                0.5,
                 [
-                    "Valid EMV payment QR structure and checksum.",
-                    "The QR payload is intact; confirm the merchant name and amount before paying.",
+                    "This is a payment QR code with a valid structure and checksum.",
+                    "A valid checksum only shows the code is not damaged; a scammer's own payment code is also valid.",
+                    "Check that the recipient name shown in your banking app matches the shop or person before paying.",
                 ],
             )
         return (
@@ -435,11 +499,31 @@ def predict_qr_payload(content: str):
     )
 
 
+def stored_summary(scan_type, content):
+    """What is kept in scan history: privacy by design.
+
+    The text of messages, emails and screenshots is never stored. For links only
+    the website address (host name) is kept so the user can recognise the entry.
+    """
+    value = content.strip()
+    if scan_type in {"url", "qr"}:
+        candidate = value if "://" in value else f"https://{value}"
+        if scan_type == "url" or _is_http_url(value):
+            host = (urlparse(candidate).hostname or "").lower()
+            # Keep it only if it really is a website name (not, e.g., a pasted payment code).
+            if re.fullmatch(r"[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,63}", host) and len(host) <= 253:
+                return host
+        return ""
+    if scan_type in {"wifi", "hidden_camera"}:
+        return value[:100]
+    return ""
+
+
 def prediction_response(scan_type, content, prediction, user_id=None):
     classification, risk_score, confidence, reasons = prediction
     scan_id = save_scan(
         scan_type,
-        content,
+        stored_summary(scan_type, content),
         classification,
         risk_score,
         confidence,
@@ -471,6 +555,8 @@ def prediction_response(scan_type, content, prediction, user_id=None):
             if classification == "dangerous"
             else "Verify the sender or destination before continuing."
             if classification == "suspicious"
+            else "Check the recipient name in your banking app before paying."
+            if classification == "inconclusive" and any("payment QR" in r for r in reasons)
             else "Provide more meaningful context, a complete message, or a valid destination for assessment."
             if classification == "inconclusive"
             else "No strong threat indicators were detected. Continue carefully."
@@ -506,25 +592,9 @@ def health(response: Response):
     return {
         "status": "ok" if database_ok else "degraded",
         "database_ok": database_ok,
-        "api_version": 15,
-        "chatbot_version": "full-localization-v6",
+        "api_version": 16,
         "models": ["url-hybrid", "message-nlp"],
         "model_version": models.model_version,
-        "model_source": models.model_source,
-        "database": database_name(),
-        "google_safe_browsing": (
-            "configured"
-            if os.getenv("GOOGLE_SAFE_BROWSING_API_KEY")
-            else "not_configured"
-        ),
-        "chatbot": "openai" if os.getenv("OPENAI_API_KEY") else "local",
-        "threat_intel": {
-            "domain_age_rdap": "on" if threat_intel.ENABLED else "off",
-            "openphish_feed": threat_intel.feed_status(),
-        },
-        "password_reset_email": (
-            "configured" if password_reset_email_configured() else "not_configured"
-        ),
     }
 
 
@@ -542,10 +612,21 @@ def register(request: RegisterRequest):
 
 @app.post("/auth/login")
 def login(request: LoginRequest):
+    account = request.email.strip().lower()
+    limiter = security.LOGIN_FAILURES_PER_ACCOUNT
+    if limiter.blocked(account):
+        raise HTTPException(
+            status_code=429,
+            detail="Too many failed sign-in attempts for this account. Please wait 15 minutes.",
+            headers={"Retry-After": str(limiter.retry_after(account))},
+        )
     try:
-        return login_user(request.email.strip(), request.password)
+        session = login_user(account, request.password)
     except ValueError as error:
+        limiter.add(account)
         raise HTTPException(status_code=401, detail=str(error)) from error
+    limiter.reset(account)
+    return session
 
 
 @app.post("/auth/password-reset/request")
@@ -594,9 +675,30 @@ def logout(authorization: str | None = Header(default=None)):
     return {"status": "signed_out"}
 
 
+@app.post("/auth/logout-all")
+def logout_all(authorization: str | None = Header(default=None)):
+    user = require_user(authorization)
+    revoke_all_sessions(user["id"])
+    return {"status": "signed_out_everywhere"}
+
+
+@app.post("/account/change-password")
+def change_account_password(
+    request: ChangePasswordRequest,
+    authorization: str | None = Header(default=None),
+):
+    user = require_user(authorization)
+    try:
+        # Every existing session is revoked; the caller receives a new one.
+        return change_password(user["id"], request.current_password, request.new_password)
+    except ValueError as error:
+        raise HTTPException(status_code=403, detail=str(error)) from error
+
+
 @app.post("/scan/url")
 def scan_url(request: ScanRequest, authorization: str | None = Header(default=None)):
     user = require_user(authorization)
+    enforce_user_limit(user["id"], security.SCANS_PER_MINUTE, security.SCANS_PER_DAY)
     try:
         return prediction_response(
             "url",
@@ -611,6 +713,7 @@ def scan_url(request: ScanRequest, authorization: str | None = Header(default=No
 @app.post("/scan/message")
 def scan_message(request: ScanRequest, authorization: str | None = Header(default=None)):
     user = require_user(authorization)
+    enforce_user_limit(user["id"], security.SCANS_PER_MINUTE, security.SCANS_PER_DAY)
     return prediction_response(
         "message",
         request.content,
@@ -627,6 +730,7 @@ def scan_typed_content(
     if scan_type not in {"text", "sms", "email", "ocr", "qr"}:
         raise HTTPException(status_code=404, detail="Unknown scan type.")
     user = require_user(authorization)
+    enforce_user_limit(user["id"], security.SCANS_PER_MINUTE, security.SCANS_PER_DAY)
     try:
         prediction = (
             predict_qr_payload(request.content)
@@ -648,9 +752,10 @@ def wifi_safety_check(
     authorization: str | None = Header(default=None),
 ):
     user = require_user(authorization)
-    security = request.security.strip() or "Unknown"
-    normalized = security.lower()
-    reasons = [f"Connected network: {request.ssid}", f"Security: {security}"]
+    enforce_user_limit(user["id"], security.SCANS_PER_MINUTE, security.SCANS_PER_DAY)
+    wifi_security = request.security.strip() or "Unknown"
+    normalized = wifi_security.lower()
+    reasons = [f"Connected network: {request.ssid}", f"Security: {wifi_security}"]
 
     if normalized == "open" or "wep" in normalized:
         classification, risk_score, confidence = "dangerous", 82, 0.95
@@ -688,6 +793,7 @@ def room_safety_check(
     authorization: str | None = Header(default=None),
 ):
     user = require_user(authorization)
+    enforce_user_limit(user["id"], security.SCANS_PER_MINUTE, security.SCANS_PER_DAY)
     strong_network = []
     camera_names = ("camera", "ipcam", "webcam", "nvr", "dvr", "arlo", "ring", "wyze", "tapo", "hikvision", "dahua", "reolink")
 
@@ -909,6 +1015,7 @@ def report(
     authorization: str | None = Header(default=None),
 ):
     user = require_user(authorization)
+    enforce_user_limit(user["id"], security.SUBMISSIONS_PER_HOUR)
     report_id = save_report(
         request.report_type,
         request.content,
@@ -935,7 +1042,10 @@ def save_profile(
             user["id"],
             request.name.strip(),
             request.email.strip(),
+            request.current_password,
         )
+    except PermissionError as error:
+        raise HTTPException(status_code=403, detail=str(error)) from error
     except ValueError as error:
         raise HTTPException(status_code=409, detail=str(error)) from error
 
@@ -980,6 +1090,7 @@ def chat(
     authorization: str | None = Header(default=None),
 ):
     user = require_user(authorization)
+    enforce_user_limit(user["id"], security.CHAT_PER_MINUTE, security.CHAT_PER_DAY)
     question = request.message.strip()
     previous = chat_history(user["id"], limit=20)
     normalized_question = question.lower().strip(" .,!?'\"")
@@ -1030,6 +1141,7 @@ def support_ticket(
     authorization: str | None = Header(default=None),
 ):
     user = require_user(authorization)
+    enforce_user_limit(user["id"], security.SUBMISSIONS_PER_HOUR)
     return create_support_ticket(
         user["id"],
         request.subject.strip(),

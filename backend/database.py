@@ -495,7 +495,7 @@ def save_scan(
                     user_id,
                     classification,
                     title,
-                    f"{scan_type.title()} scan: {content[:160]}",
+                    f"{scan_type.replace('_', ' ').title()} scan finished: {classification}",
                 ),
             )
         return cursor.lastrowid if cursor is not None else 0
@@ -784,13 +784,19 @@ def register_user(name, email, password):
     return create_session(user_id)
 
 
+_DUMMY_SALT = secrets.token_hex(16)
+
+
 def login_user(email, password):
     with connection() as db:
         row = db.execute(
-            "SELECT * FROM users WHERE email = ? COLLATE NOCASE",
-            (email,),
+            "SELECT * FROM users WHERE lower(email) = lower(?)",
+            (email.strip(),),
         ).fetchone()
-    if row is None or not secrets.compare_digest(
+    if row is None:
+        _password_hash(password, _DUMMY_SALT)  # equalise timing; result discarded
+        raise ValueError("Incorrect email address or password.")
+    if not secrets.compare_digest(
         row["password_hash"],
         _password_hash(password, row["password_salt"]),
     ):
@@ -798,12 +804,43 @@ def login_user(email, password):
     return create_session(row["id"])
 
 
+def verify_password(user_id, password):
+    with connection() as db:
+        row = db.execute(
+            "SELECT password_hash, password_salt FROM users WHERE id = ?",
+            (user_id,),
+        ).fetchone()
+    return row is not None and secrets.compare_digest(
+        row["password_hash"], _password_hash(password, row["password_salt"])
+    )
+
+
+def change_password(user_id, current_password, new_password):
+    """Change the password and sign out every device; returns a fresh session."""
+    if not verify_password(user_id, current_password):
+        raise ValueError("The current password is incorrect.")
+    salt = secrets.token_hex(16)
+    with connection() as db:
+        db.execute(
+            "UPDATE users SET password_hash = ?, password_salt = ? WHERE id = ?",
+            (_password_hash(new_password, salt), salt, user_id),
+        )
+        db.execute("DELETE FROM sessions WHERE user_id = ?", (user_id,))
+        db.execute("DELETE FROM password_reset_tokens WHERE user_id = ?", (user_id,))
+    return create_session(user_id)
+
+
+def revoke_all_sessions(user_id):
+    with connection() as db:
+        db.execute("DELETE FROM sessions WHERE user_id = ?", (user_id,))
+
+
 def create_password_reset(email):
     """Create a short-lived, single-use reset token without storing plaintext."""
     with connection() as db:
         user = db.execute(
-            "SELECT id FROM users WHERE email = ? COLLATE NOCASE",
-            (email.lower(),),
+            "SELECT id FROM users WHERE lower(email) = lower(?)",
+            (email.strip(),),
         ).fetchone()
         if user is None:
             return None
@@ -902,7 +939,12 @@ def get_user_profile(user_id):
     return {**dict(user), "total_scans": total_scans}
 
 
-def update_user_profile(user_id, name, email):
+def update_user_profile(user_id, name, email, current_password=None):
+    with connection() as db:
+        current = db.execute("SELECT email FROM users WHERE id = ?", (user_id,)).fetchone()
+    email_changes = current is not None and current["email"].lower() != email.strip().lower()
+    if email_changes and not (current_password and verify_password(user_id, current_password)):
+        raise PermissionError("Enter your current password to change the email address.")
     try:
         with connection() as db:
             db.execute(
