@@ -241,6 +241,33 @@ MESSAGE_SAMPLES = [
 ]
 
 
+SCAM_RULES = os.environ.get("NIRAPOD_SCAM_RULES", "on").lower() not in ("0", "off", "false", "no")
+_MONEY = r"(?:(?:rm|\$|usd|us\$|€|£|৳|tk|bdt|rs\.?|inr)\s?\d[\d,.]*k?|\d[\d,.]*\s?(?:rm|usd|dollars?|ringgit|taka|টাকা))"
+SCAM_RETURNS = (
+    r"\bguaranteed\s+(?:profits?|returns?|income|shares|payouts?|earnings|returns)\b|"
+    r"\brisk[- ]free\s+(?:investment|profits?|returns?|trading)\b|"
+    r"\bdouble\s+your\s+(?:money|investment|crypto|bitcoin|btc|deposit)\b|"
+    r"\b\d{1,3}\s?%\s+(?:daily|weekly|monthly|per day|per week|a day|a week)\s+(?:returns?|profits?|interest)\b|"
+    r"\b(?:invest|deposit|send)\s+" + _MONEY + r".{0,80}?\b(?:get|receive|make|earn|return|back)\b.{0,30}?" + _MONEY + r"|"
+    r"\b(?:make|earn)\s+" + _MONEY + r"\s+(?:in|within)\s+(?:just\s+)?\d+\s+(?:hours?|days?|weeks?|months?)\b|"
+    r"\binvestment\s+(?:offer|opportunity|plan|package)\b|"
+    r"\bpulangan\s+(?:dijamin|tinggi|lumayan)\b|\bkeuntungan\s+dijamin\b|\buntung\s+(?:dijamin|besar)\b|"
+    r"\bpelaburan\s+(?:dijamin|tanpa\s+risiko)\b|\bgandakan\s+(?:wang|duit)\b|"
+    r"(?:নিশ্চিত\s*(?:লাভ|মুনাফা|আয়|আয়)|টাকা\s*দ্বিগুণ|দ্বিগুণ\s*(?:লাভ|টাকা)|বিনিয়োগে\s*নিশ্চিত)"
+)
+SCAM_JOB = (
+    r"\b(?:earn|make|gaji|dapat)\s+" + _MONEY + r"(?:\s?-\s?" + _MONEY + r")?\s+(?:daily|per day|a day|every day|sehari|setiap hari)\b|"
+    r"\b(?:like|rate|review)\s+(?:videos?|posts?|products?|hotels?)\b.{0,60}\b(?:earn|commission|paid|rm|\$)|"
+    r"\btask\s+commission\b|\bkerja\s+(?:sambilan|dari\s+rumah)\b.{0,60}\b(?:gaji|rm|bayaran)|"
+    r"\b(?:work|kerja)\s+from\s+home\b.{0,60}\b(?:earn|rm|\$|income|daily)|"
+    r"(?:ঘরে\s*বসে\s*(?:আয়|আয়|ইনকাম)|দৈনিক\s*(?:আয়|আয়|ইনকাম)\s*\d)"
+)
+SCAM_PAYMENT = (
+    r"\b(?:cash\s?app|venmo|zelle|western\s+union|moneygram|gift\s?cards?|itunes\s+cards?|google\s+play\s+cards?|"
+    r"steam\s+cards?|usdt|bitcoin|btc|crypto(?:currency)?\s+wallet|wallet\s+address|binance|touch\s?'?n\s?go|duitnow)\b|"
+    r"(?:বিকাশ|নগদ|রকেট)"
+)
+
 class DetectionModels:
     def __init__(self):
         self.model_version = "embedded-baseline-v1"
@@ -589,6 +616,27 @@ class DetectionModels:
         if self.message_model_floor and probability >= self.message_threshold:
             risk_floors.append(self.message_model_floor)
             reasons.append("The validated message model rates this text as likely phishing")
+
+        # Investment, payment and job scams (common in social-media and chat messages)
+        # rarely use the urgency/prize/click wording above, so they get their own checks.
+        if SCAM_RULES:
+            returns = re.search(SCAM_RETURNS, lowered)
+            job = re.search(SCAM_JOB, lowered)
+            payment = re.search(SCAM_PAYMENT, lowered)
+            if returns:
+                reasons.append("The message promises unrealistic or guaranteed financial returns")
+                risk_floors.append(55)
+            if job:
+                reasons.append("The message offers easy money for simple online tasks or part-time work")
+                risk_floors.append(50)
+            if payment and (returns or job or indicator_count):
+                reasons.append(
+                    "The message asks for money through a payment method that is hard to reverse "
+                    "(for example Cash App, Zelle, crypto or gift cards)"
+                )
+                risk_floors.append(75)
+            if returns and job:
+                risk_floors.append(75)
 
         credential_request = any("passwords, OTPs" in reason for reason in reasons)
         action_request = any("click, verify" in reason for reason in reasons)

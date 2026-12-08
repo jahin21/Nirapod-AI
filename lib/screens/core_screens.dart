@@ -405,17 +405,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  String _timeLabel(String value) {
-    final parsed =
-        DateTime.tryParse('${value.replaceFirst(' ', 'T')}Z')?.toLocal();
-    if (parsed == null) return value;
-    final difference = DateTime.now().difference(parsed);
-    if (difference.inMinutes < 1) return 'Now';
-    if (difference.inHours < 1) return '${difference.inMinutes}m ago';
-    if (difference.inDays < 1) return '${difference.inHours}h ago';
-    if (difference.inDays < 7) return '${difference.inDays}d ago';
-    return '${parsed.day}/${parsed.month}/${parsed.year}';
-  }
+  String _timeLabel(String value) => friendlyTime(value);
 
   Color _resultColor(String classification) => switch (classification) {
         'safe' => const Color(0xFF14944C),
@@ -4264,6 +4254,22 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 }
 
+/// Turns a server timestamp (SQLite "2026-12-08 03:24:39" or PostgreSQL
+/// "2026-12-08T03:24:39.857887+00:00") into a short local label.
+String friendlyTime(String value) {
+  var text = value.trim();
+  if (text.contains(' ') && !text.contains('T')) text = text.replaceFirst(' ', 'T');
+  final hasZone = RegExp(r'(Z|[+-]\d{2}:?\d{2})$').hasMatch(text);
+  final parsed = DateTime.tryParse(hasZone ? text : '${text}Z')?.toLocal();
+  if (parsed == null) return value;
+  final difference = DateTime.now().difference(parsed);
+  if (difference.isNegative || difference.inMinutes < 1) return 'Now';
+  if (difference.inHours < 1) return '${difference.inMinutes}m ago';
+  if (difference.inDays < 1) return '${difference.inHours}h ago';
+  if (difference.inDays < 7) return '${difference.inDays}d ago';
+  return '${parsed.day}/${parsed.month}/${parsed.year}';
+}
+
 class HistoryTile extends StatelessWidget {
   const HistoryTile({required this.entry, this.onDelete, super.key});
   final (String, String, String, ScanLevel) entry;
@@ -4301,15 +4307,17 @@ class HistoryTile extends StatelessWidget {
                       const TextStyle(color: _ink, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 3),
-                LocalizedText(entry.$2,
-                    style: const TextStyle(color: _muted, fontSize: 12)),
+                LocalizedText(
+                  '${entry.$2} · ${friendlyTime(entry.$3)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: _muted, fontSize: 12),
+                ),
                 const SizedBox(height: 5),
                 _RiskPill(level: entry.$4),
               ],
             ),
           ),
-          LocalizedText(entry.$3,
-              style: const TextStyle(color: _muted, fontSize: 11)),
           if (onDelete == null)
             const Icon(Icons.chevron_right, color: _muted)
           else
@@ -4561,7 +4569,7 @@ class _ReportsContent extends StatelessWidget {
               title: item['content'] as String,
               result:
                   classification == 'dangerous' ? 'Dangerous' : 'Suspicious',
-              time: item['created_at'] as String,
+              time: friendlyTime(item['created_at'] as String),
               color: classification == 'dangerous'
                   ? const Color(0xFFE31D2B)
                   : const Color(0xFFF07A00),
