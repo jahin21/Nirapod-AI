@@ -1,0 +1,216 @@
+{
+ "corpora": {
+  "sms_spam_collection": {
+   "ham": {
+    "n": 4517,
+    "rules_off": {
+     "flagged": 49,
+     "pct": 1.08,
+     "ci": [
+      0.82,
+      1.43
+     ]
+    },
+    "rules_on": {
+     "flagged": 49,
+     "pct": 1.08,
+     "ci": [
+      0.82,
+      1.43
+     ]
+    }
+   },
+   "spam": {
+    "n": 642,
+    "rules_off": {
+     "flagged": 297,
+     "pct": 46.26,
+     "ci": [
+      42.44,
+      50.13
+     ]
+    },
+    "rules_on": {
+     "flagged": 297,
+     "pct": 46.26,
+     "ci": [
+      42.44,
+      50.13
+     ]
+    }
+   }
+  },
+  "mishra_soni_2022": {
+   "ham": {
+    "n": 4834,
+    "rules_off": {
+     "flagged": 64,
+     "pct": 1.32,
+     "ci": [
+      1.04,
+      1.69
+     ]
+    },
+    "rules_on": {
+     "flagged": 64,
+     "pct": 1.32,
+     "ci": [
+      1.04,
+      1.69
+     ]
+    }
+   },
+   "spam": {
+    "n": 454,
+    "rules_off": {
+     "flagged": 58,
+     "pct": 12.78,
+     "ci": [
+      10.01,
+      16.16
+     ]
+    },
+    "rules_on": {
+     "flagged": 59,
+     "pct": 13.0,
+     "ci": [
+      10.21,
+      16.4
+     ]
+    }
+   },
+   "smishing": {
+    "n": 543,
+    "rules_off": {
+     "flagged": 495,
+     "pct": 91.16,
+     "ci": [
+      88.47,
+      93.27
+     ]
+    },
+    "rules_on": {
+     "flagged": 495,
+     "pct": 91.16,
+     "ci": [
+      88.47,
+      93.27
+     ]
+    }
+   }
+  },
+  "banglabarta_2025": {
+   "ham": {
+    "n": 439,
+    "rules_off": {
+     "flagged": 29,
+     "pct": 6.61,
+     "ci": [
+      4.64,
+      9.33
+     ]
+    },
+    "rules_on": {
+     "flagged": 29,
+     "pct": 6.61,
+     "ci": [
+      4.64,
+      9.33
+     ]
+    }
+   },
+   "spam": {
+    "n": 246,
+    "rules_off": {
+     "flagged": 29,
+     "pct": 11.79,
+     "ci": [
+      8.33,
+      16.42
+     ]
+    },
+    "rules_on": {
+     "flagged": 29,
+     "pct": 11.79,
+     "ci": [
+      8.33,
+      16.42
+     ]
+    }
+   },
+   "smishing": {
+    "n": 520,
+    "rules_off": {
+     "flagged": 499,
+     "pct": 95.96,
+     "ci": [
+      93.91,
+      97.34
+     ]
+    },
+    "rules_on": {
+     "flagged": 499,
+     "pct": 95.96,
+     "ci": [
+      93.91,
+      97.34
+     ]
+    }
+   }
+  }
+ },
+ "new_false_alarms": [],
+ "examples": {
+  "instagram_investment_screenshot": {
+   "rules_off": [
+    "safe",
+    16
+   ],
+   "rules_on": [
+    "dangerous",
+    75
+   ]
+  },
+  "crypto_double": {
+   "rules_off": [
+    "safe",
+    25
+   ],
+   "rules_on": [
+    "dangerous",
+    75
+   ]
+  },
+  "job_task": {
+   "rules_off": [
+    "safe",
+    25
+   ],
+   "rules_on": [
+    "suspicious",
+    50
+   ]
+  },
+  "malay_investment": {
+   "rules_off": [
+    "safe",
+    10
+   ],
+   "rules_on": [
+    "suspicious",
+    55
+   ]
+  },
+  "bengali_investment": {
+   "rules_off": [
+    "suspicious",
+    45
+   ],
+   "rules_on": [
+    "dangerous",
+    75
+   ]
+  }
+ },
+ "n_new_false_alarms": 0
+}

@@ -1,0 +1,79 @@
+{
+ "summary": {
+  "executed": 14,
+  "pass": 14,
+  "fail": 0
+ },
+ "results": [
+  {
+   "id": "S1",
+   "status": "PASS",
+   "detail": "rotating X-Forwarded-For, fixed real address: [401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 429, 429]"
+  },
+  {
+   "id": "S2",
+   "status": "PASS",
+   "detail": "11 failures from 11 addresses: [401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 429]; correct password while locked -> 429"
+  },
+  {
+   "id": "S3",
+   "status": "PASS",
+   "detail": "registered Case-0777fe@Example.com, signed in as CASE-0777FE@EXAMPLE.COM -> 200"
+  },
+  {
+   "id": "S4",
+   "status": "PASS",
+   "detail": "median existing 164 ms vs unknown 177 ms"
+  },
+  {
+   "id": "S5",
+   "status": "PASS",
+   "detail": "no password 403; wrong 403; correct 200; name-only change 200"
+  },
+  {
+   "id": "S6",
+   "status": "PASS",
+   "detail": "wrong current 403; change 200; old tokens 401,401; new token 200; old pw 401; new pw 200"
+  },
+  {
+   "id": "S7",
+   "status": "PASS",
+   "detail": "logout-all 200; both sessions now 401,401"
+  },
+  {
+   "id": "S8",
+   "status": "PASS",
+   "detail": "stored contents: ['', 'login.example-bank-test.com', '']"
+  },
+  {
+   "id": "S9",
+   "status": "PASS",
+   "detail": "valid payment QR -> inconclusive; Check the recipient name in your banking app before paying."
+  },
+  {
+   "id": "S10",
+   "status": "PASS",
+   "detail": "300 KB body -> 413; oversized room data -> 422"
+  },
+  {
+   "id": "S11",
+   "status": "PASS",
+   "detail": "/docs 404; /openapi.json 404; health keys ['api_version', 'database_ok', 'model_version', 'models', 'status']"
+  },
+  {
+   "id": "S12",
+   "status": "PASS",
+   "detail": "{'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store', 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains'}"
+  },
+  {
+   "id": "S13",
+   "status": "PASS",
+   "detail": "first 30 -> 200; 31st -> 429"
+  },
+  {
+   "id": "S14",
+   "status": "PASS",
+   "detail": "registrations from one address: [200, 200, 200, 200, 200, 429]"
+  }
+ ]
+}

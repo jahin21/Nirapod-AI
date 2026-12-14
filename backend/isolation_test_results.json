@@ -1,0 +1,52 @@
+[
+ {
+  "check": "User B history excludes user A scan",
+  "pass": true,
+  "detail": "status 200"
+ },
+ {
+  "check": "User B cannot find user A scan by search",
+  "pass": true,
+  "detail": "status 200"
+ },
+ {
+  "check": "User B chat history excludes user A chat",
+  "pass": true,
+  "detail": "status 200"
+ },
+ {
+  "check": "User A can see own scan (control)",
+  "pass": true,
+  "detail": "status 200"
+ },
+ {
+  "check": "Unauthenticated GET /history refused",
+  "pass": true,
+  "detail": "status 401"
+ },
+ {
+  "check": "Unauthenticated GET /chat/history refused",
+  "pass": true,
+  "detail": "status 401"
+ },
+ {
+  "check": "Unauthenticated GET /profile refused",
+  "pass": true,
+  "detail": "status 401"
+ },
+ {
+  "check": "Unauthenticated GET /settings refused",
+  "pass": true,
+  "detail": "status 401"
+ },
+ {
+  "check": "Unauthenticated GET /notifications refused",
+  "pass": true,
+  "detail": "status 401"
+ },
+ {
+  "check": "Unauthenticated GET /export refused",
+  "pass": true,
+  "detail": "status 401"
+ }
+]

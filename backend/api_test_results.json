@@ -1,0 +1,161 @@
+{
+ "summary": {
+  "executed": 18,
+  "pass": 17,
+  "partial": 1,
+  "fail": 0,
+  "manual_not_run": 12
+ },
+ "cases": [
+  {
+   "id": "TC-01",
+   "status": "PASS",
+   "detail": "login 200, /auth/me 200"
+  },
+  {
+   "id": "TC-02",
+   "status": "PASS",
+   "detail": "generic message: True; rate limit after repeated failures: True"
+  },
+  {
+   "id": "TC-03",
+   "status": "PASS",
+   "detail": "invalid token 401; token after logout 401 (expiry itself not simulated)"
+  },
+  {
+   "id": "TC-04",
+   "status": "PASS",
+   "detail": "status 200, result safe"
+  },
+  {
+   "id": "TC-05",
+   "status": "PASS",
+   "detail": "200:dangerous; 200:inconclusive"
+  },
+  {
+   "id": "TC-06",
+   "status": "PASS",
+   "detail": "embedded-credential URL rated dangerous; reasons ['The link hides a username or password before the real website address', 'Suspicious terms detected: login, verify, bank']"
+  },
+  {
+   "id": "TC-07",
+   "status": "MANUAL",
+   "detail": "provider timeout (needs fault injection)"
+  },
+  {
+   "id": "TC-08",
+   "status": "PASS",
+   "detail": "suspicious, credential reason shown: True"
+  },
+  {
+   "id": "TC-09",
+   "status": "PASS",
+   "detail": "safe, limitation notice: True"
+  },
+  {
+   "id": "TC-10",
+   "status": "PARTIAL",
+   "detail": "10,001 chars -> 422; API limit 10,000, the 5,000-character limit is enforced only in the app"
+  },
+  {
+   "id": "TC-11",
+   "status": "PASS",
+   "detail": "deterministic: True; result suspicious"
+  },
+  {
+   "id": "TC-12",
+   "status": "PASS",
+   "detail": "QR URL payload analysed as dangerous"
+  },
+  {
+   "id": "TC-13",
+   "status": "PASS",
+   "detail": "Wi-Fi QR -> safe; This QR code connects to the Wi-Fi network 'CafeGuest' (WPA)."
+  },
+  {
+   "id": "TC-14",
+   "status": "MANUAL",
+   "detail": "camera permission denial (phone)"
+  },
+  {
+   "id": "TC-15",
+   "status": "MANUAL",
+   "detail": "damaged QR image (phone)"
+  },
+  {
+   "id": "TC-16",
+   "status": "MANUAL",
+   "detail": "OCR confirmation screen (phone)"
+  },
+  {
+   "id": "TC-17",
+   "status": "MANUAL",
+   "detail": "unreadable image (phone)"
+  },
+  {
+   "id": "TC-18",
+   "status": "PASS",
+   "detail": "B deleting A's scan -> 404; A deleting own -> 200; removed: True"
+  },
+  {
+   "id": "TC-19",
+   "status": "PASS",
+   "detail": "clear -> 200; A total 0; B total 1"
+  },
+  {
+   "id": "TC-20",
+   "status": "PASS",
+   "detail": "user B sees user A scan: False"
+  },
+  {
+   "id": "TC-21",
+   "status": "PASS",
+   "detail": "A taking B's email -> 403; B profile intact: True"
+  },
+  {
+   "id": "TC-22",
+   "status": "PASS",
+   "detail": "client-supplied user_id ignored; scan 777 stored under the caller only"
+  },
+  {
+   "id": "TC-23",
+   "status": "MANUAL",
+   "detail": "redacted report export (UI selection)"
+  },
+  {
+   "id": "TC-24",
+   "status": "MANUAL",
+   "detail": "lock-screen notification (phone)"
+  },
+  {
+   "id": "TC-25",
+   "status": "MANUAL",
+   "detail": "script text escaped in chat view (UI)"
+  },
+  {
+   "id": "TC-26",
+   "status": "MANUAL",
+   "detail": "safety checklist wording (UI)"
+  },
+  {
+   "id": "TC-27",
+   "status": "MANUAL",
+   "detail": "TalkBack navigation (phone)"
+  },
+  {
+   "id": "TC-28",
+   "status": "MANUAL",
+   "detail": "largest font size (phone)"
+  },
+  {
+   "id": "TC-29",
+   "status": "MANUAL",
+   "detail": "network loss during scan (phone)"
+  },
+  {
+   "id": "TC-30",
+   "status": "PASS",
+   "detail": "wrong password -> 403; delete -> 200; old session -> 401; login afterwards -> 401"
+  }
+ ]
+}

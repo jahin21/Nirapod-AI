@@ -1,0 +1,32 @@
+{
+ "mishra_soni_2022": {
+  "file": "Dataset_5971.csv",
+  "columns": [
+   "TEXT",
+   "LABEL"
+  ],
+  "after_dedup": {
+   "ham": 4834,
+   "smishing": 543,
+   "spam": 454
+  }
+ },
+ "bangalabarta_2025": {
+  "file": "BangalaBarta bangla_spam_sms smishing.csv",
+  "columns": [
+   "text",
+   "label"
+  ],
+  "after_dedup": {
+   "smishing": 520,
+   "spam": 246,
+   "ham": 439
+  }
+ },
+ "sms_spam_collection": {
+  "after_dedup": {
+   "ham": 4517,
+   "spam": 642
+  }
+ }
+}

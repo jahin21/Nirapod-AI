@@ -1,0 +1,101 @@
+{
+ "date": "20261126",
+ "collected_utc": "2026-11-26T01:38:05.430755+00:00",
+ "n_phishing": 48,
+ "n_legitimate": 168,
+ "phishing_resolving": 14,
+ "gsb_status": "ok",
+ "systems": {
+  "Nirapod app (live_dns)": {
+   "detected": 40,
+   "detection_rate": 0.8333,
+   "detection_ci": [
+    70.4,
+    91.3
+   ],
+   "false_alarms": 4,
+   "false_alarm_rate": 0.0238,
+   "false_alarm_ci": [
+    0.9,
+    6.0
+   ]
+  },
+  "Nirapod app (dns_assumed)": {
+   "detected": 30,
+   "detection_rate": 0.625,
+   "detection_ci": [
+    48.4,
+    74.8
+   ],
+   "false_alarms": 4,
+   "false_alarm_rate": 0.0238,
+   "false_alarm_ci": [
+    0.9,
+    6.0
+   ]
+  },
+  "Website-address model alone": {
+   "detected": 24,
+   "detection_rate": 0.5,
+   "detection_ci": [
+    36.4,
+    63.6
+   ],
+   "false_alarms": 1,
+   "false_alarm_rate": 0.006,
+   "false_alarm_ci": [
+    0.1,
+    3.3
+   ]
+  },
+  "Google Safe Browsing": {
+   "detected": 6,
+   "detection_rate": 0.125,
+   "detection_ci": [
+    5.9,
+    24.7
+   ],
+   "false_alarms": 0,
+   "false_alarm_rate": 0.0,
+   "false_alarm_ci": [
+    0.0,
+    2.2
+   ]
+  },
+  "Nirapod app + Safe Browsing (live_dns)": {
+   "detected": 40,
+   "detection_rate": 0.8333,
+   "detection_ci": [
+    70.4,
+    91.3
+   ],
+   "false_alarms": 4,
+   "false_alarm_rate": 0.0238,
+   "false_alarm_ci": [
+    0.9,
+    6.0
+   ]
+  },
+  "Nirapod app + Safe Browsing (dns_assumed)": {
+   "detected": 31,
+   "detection_rate": 0.6458,
+   "detection_ci": [
+    50.4,
+    76.6
+   ],
+   "false_alarms": 4,
+   "false_alarm_rate": 0.0238,
+   "false_alarm_ci": [
+    0.9,
+    6.0
+   ]
+  }
+ },
+ "model_version": "url-rf-host-20261124T014848Z+msg-en-bn-20261126T010120Z",
+ "mcnemar_phishing_app_vs_gsb_live_dns": 0.0,
+ "only_app_live_dns": 34,
+ "only_gsb_live_dns": 0,
+ "mcnemar_phishing_app_vs_gsb_dns_assumed": 0.0,
+ "only_app_dns_assumed": 25,
+ "only_gsb_dns_assumed": 1
+}

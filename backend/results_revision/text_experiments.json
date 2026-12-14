@@ -1,0 +1,465 @@
+{
+ "seed": 42,
+ "split": "stratified 70/15/15 after exact-duplicate removal",
+ "datasets": {
+  "mishra_soni_2022": {
+   "file": "Dataset_5971.csv",
+   "columns": [
+    "TEXT",
+    "LABEL"
+   ],
+   "after_dedup": {
+    "ham": 4834,
+    "smishing": 543,
+    "spam": 454
+   }
+  },
+  "bangalabarta_2025": {
+   "file": "BangalaBarta bangla_spam_sms smishing.csv",
+   "columns": [
+    "text",
+    "label"
+   ],
+   "after_dedup": {
+    "smishing": 520,
+    "spam": 246,
+    "ham": 439
+   }
+  },
+  "sms_spam_collection": {
+   "after_dedup": {
+    "ham": 4517,
+    "spam": 642
+   }
+  }
+ },
+ "overlap_mishra_in_sms_collection": {
+  "ham": 4310,
+  "spam": 310,
+  "smishing": 266
+ },
+ "experiments": [
+  {
+   "task": "SMS Spam Collection: spam vs ham",
+   "counts": {
+    "ham": 4517,
+    "spam": 642
+   },
+   "train": 3611,
+   "validation": 774,
+   "test": 774,
+   "models": {
+    "Word + character TF-IDF + logistic regression (app design)": {
+     "threshold": 0.4841,
+     "test": {
+      "n": 774,
+      "positives": 96,
+      "precision": 0.9892,
+      "recall": 0.9583,
+      "f1": 0.9735,
+      "fpr": 0.0015,
+      "roc_auc": 0.9987
+     },
+     "cross:Mishra smishing vs ham (messages absent from SMS Spam Collection)": {
+      "n": 801,
+      "positives": 277,
+      "precision": 0.9549,
+      "recall": 0.917,
+      "f1": 0.9355,
+      "fpr": 0.0229,
+      "roc_auc": 0.9929
+     },
+     "cross:BanglaBarta smishing vs normal": {
+      "n": 959,
+      "positives": 520,
+      "precision": 1.0,
+      "recall": 0.1365,
+      "f1": 0.2403,
+      "fpr": 0.0,
+      "roc_auc": 0.8023
+     }
+    },
+    "Character TF-IDF + linear SVM (calibrated)": {
+     "threshold": 0.4662,
+     "test": {
+      "n": 774,
+      "positives": 96,
+      "precision": 1.0,
+      "recall": 0.9688,
+      "f1": 0.9841,
+      "fpr": 0.0,
+      "roc_auc": 0.9999
+     },
+     "cross:Mishra smishing vs ham (messages absent from SMS Spam Collection)": {
+      "n": 801,
+      "positives": 277,
+      "precision": 0.9767,
+      "recall": 0.9097,
+      "f1": 0.9421,
+      "fpr": 0.0115,
+      "roc_auc": 0.996
+     },
+     "cross:BanglaBarta smishing vs normal": {
+      "n": 959,
+      "positives": 520,
+      "precision": 1.0,
+      "recall": 0.5404,
+      "f1": 0.7016,
+      "fpr": 0.0,
+      "roc_auc": 0.9293
+     }
+    },
+    "Word TF-IDF + multinomial naive Bayes": {
+     "threshold": 0.3432,
+     "test": {
+      "n": 774,
+      "positives": 96,
+      "precision": 0.9659,
+      "recall": 0.8854,
+      "f1": 0.9239,
+      "fpr": 0.0044,
+      "roc_auc": 0.9902
+     },
+     "cross:Mishra smishing vs ham (messages absent from SMS Spam Collection)": {
+      "n": 801,
+      "positives": 277,
+      "precision": 0.9873,
+      "recall": 0.8448,
+      "f1": 0.9105,
+      "fpr": 0.0057,
+      "roc_auc": 0.9931
+     },
+     "cross:BanglaBarta smishing vs normal": {
+      "n": 959,
+      "positives": 520,
+      "precision": 1.0,
+      "recall": 0.2923,
+      "f1": 0.4524,
+      "fpr": 0.0,
+      "roc_auc": 0.5645
+     }
+    }
+   }
+  },
+  {
+   "task": "Mishra & Soni: smishing vs ham+spam",
+   "counts": {
+    "ham": 4834,
+    "smishing": 543,
+    "spam": 454
+   },
+   "train": 4081,
+   "validation": 875,
+   "test": 875,
+   "models": {
+    "Word + character TF-IDF + logistic regression (app design)": {
+     "threshold": 0.7002,
+     "test": {
+      "n": 875,
+      "positives": 81,
+      "precision": 0.878,
+      "recall": 0.8889,
+      "f1": 0.8834,
+      "fpr": 0.0126,
+      "roc_auc": 0.9949
+     },
+     "cross:BanglaBarta smishing vs normal": {
+      "n": 959,
+      "positives": 520,
+      "precision": 1.0,
+      "recall": 0.0212,
+      "f1": 0.0414,
+      "fpr": 0.0,
+      "roc_auc": 0.8911
+     }
+    },
+    "Character TF-IDF + linear SVM (calibrated)": {
+     "threshold": 0.4838,
+     "test": {
+      "n": 875,
+      "positives": 81,
+      "precision": 0.9241,
+      "recall": 0.9012,
+      "f1": 0.9125,
+      "fpr": 0.0076,
+      "roc_auc": 0.9962
+     },
+     "cross:BanglaBarta smishing vs normal": {
+      "n": 959,
+      "positives": 520,
+      "precision": 1.0,
+      "recall": 0.1731,
+      "f1": 0.2951,
+      "fpr": 0.0,
+      "roc_auc": 0.9392
+     }
+    },
+    "Word TF-IDF + multinomial naive Bayes": {
+     "threshold": 0.6873,
+     "test": {
+      "n": 875,
+      "positives": 81,
+      "precision": 0.9189,
+      "recall": 0.8395,
+      "f1": 0.8774,
+      "fpr": 0.0076,
+      "roc_auc": 0.9925
+     },
+     "cross:BanglaBarta smishing vs normal": {
+      "n": 959,
+      "positives": 520,
+      "precision": 1.0,
+      "recall": 0.125,
+      "f1": 0.2222,
+      "fpr": 0.0,
+      "roc_auc": 0.6953
+     }
+    }
+   }
+  },
+  {
+   "task": "BanglaBarta: smishing vs normal+promotional",
+   "counts": {
+    "smishing": 520,
+    "spam": 246,
+    "ham": 439
+   },
+   "train": 843,
+   "validation": 181,
+   "test": 181,
+   "models": {
+    "Word + character TF-IDF + logistic regression (app design)": {
+     "threshold": 0.6081,
+     "test": {
+      "n": 181,
+      "positives": 78,
+      "precision": 0.9595,
+      "recall": 0.9103,
+      "f1": 0.9342,
+      "fpr": 0.0291,
+      "roc_auc": 0.9919
+     }
+    },
+    "Character TF-IDF + linear SVM (calibrated)": {
+     "threshold": 0.5577,
+     "test": {
+      "n": 181,
+      "positives": 78,
+      "precision": 0.9867,
+      "recall": 0.9487,
+      "f1": 0.9673,
+      "fpr": 0.0097,
+      "roc_auc": 0.9968
+     }
+    },
+    "Word TF-IDF + multinomial naive Bayes": {
+     "threshold": 0.59,
+     "test": {
+      "n": 181,
+      "positives": 78,
+      "precision": 0.8765,
+      "recall": 0.9103,
+      "f1": 0.8931,
+      "fpr": 0.0971,
+      "roc_auc": 0.9686
+     }
+    }
+   }
+  },
+  {
+   "task": "Combined English + Bangla: smishing vs rest",
+   "counts": {
+    "ham": 5273,
+    "smishing": 1063,
+    "spam": 700
+   },
+   "train": 4925,
+   "validation": 1055,
+   "test": 1056,
+   "models": {
+    "Word + character TF-IDF + logistic regression (app design)": {
+     "threshold": 0.773,
+     "test": {
+      "n": 1056,
+      "positives": 160,
+      "precision": 0.9577,
+      "recall": 0.85,
+      "f1": 0.9007,
+      "fpr": 0.0067,
+      "roc_auc": 0.993
+     }
+    },
+    "Character TF-IDF + linear SVM (calibrated)": {
+     "threshold": 0.5376,
+     "test": {
+      "n": 1056,
+      "positives": 160,
+      "precision": 0.9423,
+      "recall": 0.9187,
+      "f1": 0.9304,
+      "fpr": 0.01,
+      "roc_auc": 0.9945
+     }
+    },
+    "Word TF-IDF + multinomial naive Bayes": {
+     "threshold": 0.8737,
+     "test": {
+      "n": 1056,
+      "positives": 160,
+      "precision": 0.9375,
+      "recall": 0.8438,
+      "f1": 0.8882,
+      "fpr": 0.01,
+      "roc_auc": 0.9826
+     }
+    }
+   }
+  }
+ ],
+ "end_to_end": {
+  "English (Mishra) part of combined test split": {
+   "deployed": {
+    "n": 879,
+    "positives": 79,
+    "precision": 0.7736,
+    "recall": 0.519,
+    "f1": 0.6212,
+    "fpr": 0.015
+   },
+   "candidate_with_floor_45": {
+    "n": 879,
+    "positives": 79,
+    "precision": 0.7882,
+    "recall": 0.8481,
+    "f1": 0.8171,
+    "fpr": 0.0225
+   },
+   "candidate_model_alone": {
+    "n": 879,
+    "positives": 79,
+    "precision": 0.9143,
+    "recall": 0.8101,
+    "f1": 0.8591,
+    "fpr": 0.0075
+   },
+   "reason_audit_after": {
+    "No suspicious link was detected in the supplied content": {
+     "on_smishing": 12,
+     "on_non_smishing": 780,
+     "precision": 0.015
+    },
+    "No common social-engineering phrases were detected": {
+     "on_smishing": 12,
+     "on_non_smishing": 780,
+     "precision": 0.015
+    },
+    "The validated message model rates this text as likely phishing": {
+     "on_smishing": 64,
+     "on_non_smishing": 6,
+     "precision": 0.914
+    },
+    "The message contains prize or reward language": {
+     "on_smishing": 25,
+     "on_non_smishing": 4,
+     "precision": 0.862
+    },
+    "The message contains urgent or threatening language": {
+     "on_smishing": 21,
+     "on_non_smishing": 4,
+     "precision": 0.84
+    },
+    "The message contains a suspicious URL": {
+     "on_smishing": 6,
+     "on_non_smishing": 1,
+     "precision": 0.857
+    },
+    "The message contains a request to click, verify, or sign in": {
+     "on_smishing": 1,
+     "on_non_smishing": 3,
+     "precision": 0.25
+    },
+    "Insufficient meaningful information was supplied for assessment": {
+     "on_smishing": 0,
+     "on_non_smishing": 2,
+     "precision": 0.0
+    },
+    "The message contains requests for passwords, OTPs, PINs, card numbers, or banking details": {
+     "on_smishing": 1,
+     "on_non_smishing": 0,
+     "precision": 1.0
+    }
+   }
+  },
+  "Bangla (BanglaBarta) part of combined test split": {
+   "deployed": {
+    "n": 177,
+    "positives": 81,
+    "precision": 0.8302,
+    "recall": 0.5432,
+    "f1": 0.6567,
+    "fpr": 0.0938
+   },
+   "candidate_with_floor_45": {
+    "n": 177,
+    "positives": 81,
+    "precision": 0.8902,
+    "recall": 0.9012,
+    "f1": 0.8957,
+    "fpr": 0.0938
+   },
+   "candidate_model_alone": {
+    "n": 177,
+    "positives": 81,
+    "precision": 1.0,
+    "recall": 0.8889,
+    "f1": 0.9412,
+    "fpr": 0.0
+   },
+   "reason_audit_after": {
+    "No suspicious link was detected in the supplied content": {
+     "on_smishing": 8,
+     "on_non_smishing": 87,
+     "precision": 0.084
+    },
+    "No common social-engineering phrases were detected": {
+     "on_smishing": 8,
+     "on_non_smishing": 87,
+     "precision": 0.084
+    },
+    "The validated message model rates this text as likely phishing": {
+     "on_smishing": 72,
+     "on_non_smishing": 0,
+     "precision": 1.0
+    },
+    "The message contains a request to click, verify, or sign in": {
+     "on_smishing": 30,
+     "on_non_smishing": 2,
+     "precision": 0.938
+    },
+    "The message contains prize or reward language": {
+     "on_smishing": 14,
+     "on_non_smishing": 2,
+     "precision": 0.875
+    },
+    "The message contains urgent or threatening language": {
+     "on_smishing": 6,
+     "on_non_smishing": 6,
+     "precision": 0.5
+    },
+    "The message contains a suspicious URL": {
+     "on_smishing": 3,
+     "on_non_smishing": 2,
+     "precision": 0.6
+    },
+    "The message contains requests for passwords, OTPs, PINs, card numbers, or banking details": {
+     "on_smishing": 3,
+     "on_non_smishing": 0,
+     "precision": 1.0
+    }
+   }
+  }
+ },
+ "candidate_threshold": 0.773,
+ "candidate_model": "Word + character TF-IDF + logistic regression (app design) trained on combined English + Bangla training split",
+ "runtime_seconds": 13.5
+}

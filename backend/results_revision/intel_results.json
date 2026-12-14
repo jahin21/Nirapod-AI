@@ -1,0 +1,1047 @@
+{
+ "collected": "2026-12-08",
+ "sets": {
+  "dev_20260808": {
+   "date": "2026-08-08",
+   "role": "tune",
+   "n_phishing": 80,
+   "n_legitimate": 212
+  },
+  "fresh1_20261124": {
+   "date": "2026-11-24",
+   "role": "tune",
+   "n_phishing": 57,
+   "n_legitimate": 48
+  },
+  "fresh2_20261126": {
+   "date": "2026-11-26",
+   "role": "test",
+   "n_phishing": 48,
+   "n_legitimate": 168
+  },
+  "fresh3_20261208": {
+   "date": "2026-12-08",
+   "role": "test",
+   "n_phishing": 72,
+   "n_legitimate": 187
+  }
+ },
+ "coverage": {
+  "dev_20260808": {
+   "phish_platform": 4,
+   "phish_age_known": 48,
+   "phish_age_le30": 9,
+   "phish_age_median": 144,
+   "legit_age_known": 148,
+   "legit_age_le30": 0,
+   "legit_age_le365": 0
+  },
+  "fresh1_20261124": {
+   "phish_platform": 3,
+   "phish_age_known": 35,
+   "phish_age_le30": 9,
+   "phish_age_median": 172,
+   "legit_age_known": 29,
+   "legit_age_le30": 0,
+   "legit_age_le365": 0
+  },
+  "fresh2_20261126": {
+   "phish_platform": 0,
+   "phish_age_known": 34,
+   "phish_age_le30": 14,
+   "phish_age_median": 375,
+   "legit_age_known": 111,
+   "legit_age_le30": 0,
+   "legit_age_le365": 0
+  },
+  "fresh3_20261208": {
+   "phish_platform": 1,
+   "phish_age_known": 51,
+   "phish_age_le30": 19,
+   "phish_age_median": 195,
+   "legit_age_known": 112,
+   "legit_age_le30": 0,
+   "legit_age_le365": 1
+  }
+ },
+ "grid": [
+  {
+   "max_age_days": 0,
+   "floor": 0,
+   "platform_rule": false,
+   "sets": {
+    "dev_20260808": {
+     "detected": 57,
+     "detection_pct": 71.2,
+     "detection_ci": [
+      60.5,
+      80.0
+     ],
+     "false_alarms": 9,
+     "fpr_pct": 4.2,
+     "fpr_ci": [
+      2.2,
+      7.9
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 1.0,
+      "legitimate": 1.0
+     }
+    },
+    "fresh1_20261124": {
+     "detected": 32,
+     "detection_pct": 56.1,
+     "detection_ci": [
+      43.3,
+      68.2
+     ],
+     "false_alarms": 5,
+     "fpr_pct": 10.4,
+     "fpr_ci": [
+      4.5,
+      22.2
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 1.0,
+      "legitimate": 1.0
+     }
+    },
+    "fresh2_20261126": {
+     "detected": 30,
+     "detection_pct": 62.5,
+     "detection_ci": [
+      48.4,
+      74.8
+     ],
+     "false_alarms": 4,
+     "fpr_pct": 2.4,
+     "fpr_ci": [
+      0.9,
+      6.0
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 1.0,
+      "legitimate": 1.0
+     }
+    },
+    "fresh3_20261208": {
+     "detected": 32,
+     "detection_pct": 44.4,
+     "detection_ci": [
+      33.5,
+      55.9
+     ],
+     "false_alarms": 9,
+     "fpr_pct": 4.8,
+     "fpr_ci": [
+      2.6,
+      8.9
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 1.0,
+      "legitimate": 1.0
+     }
+    }
+   },
+   "tune_detection_pct": 65.0,
+   "tune_fpr_pct": 5.38
+  },
+  {
+   "max_age_days": 7,
+   "floor": 70,
+   "platform_rule": false,
+   "sets": {
+    "dev_20260808": {
+     "detected": 61,
+     "detection_pct": 76.2,
+     "detection_ci": [
+      65.9,
+      84.2
+     ],
+     "false_alarms": 9,
+     "fpr_pct": 4.2,
+     "fpr_ci": [
+      2.2,
+      7.9
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 0.125,
+      "legitimate": 1.0
+     }
+    },
+    "fresh1_20261124": {
+     "detected": 32,
+     "detection_pct": 56.1,
+     "detection_ci": [
+      43.3,
+      68.2
+     ],
+     "false_alarms": 5,
+     "fpr_pct": 10.4,
+     "fpr_ci": [
+      4.5,
+      22.2
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 1.0,
+      "legitimate": 1.0
+     }
+    },
+    "fresh2_20261126": {
+     "detected": 34,
+     "detection_pct": 70.8,
+     "detection_ci": [
+      56.8,
+      81.8
+     ],
+     "false_alarms": 4,
+     "fpr_pct": 2.4,
+     "fpr_ci": [
+      0.9,
+      6.0
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 0.125,
+      "legitimate": 1.0
+     }
+    },
+    "fresh3_20261208": {
+     "detected": 41,
+     "detection_pct": 56.9,
+     "detection_ci": [
+      45.4,
+      67.7
+     ],
+     "false_alarms": 9,
+     "fpr_pct": 4.8,
+     "fpr_ci": [
+      2.6,
+      8.9
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 0.0039,
+      "legitimate": 1.0
+     }
+    }
+   },
+   "tune_detection_pct": 67.9,
+   "tune_fpr_pct": 5.38
+  },
+  {
+   "max_age_days": 14,
+   "floor": 70,
+   "platform_rule": false,
+   "sets": {
+    "dev_20260808": {
+     "detected": 61,
+     "detection_pct": 76.2,
+     "detection_ci": [
+      65.9,
+      84.2
+     ],
+     "false_alarms": 9,
+     "fpr_pct": 4.2,
+     "fpr_ci": [
+      2.2,
+      7.9
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 0.125,
+      "legitimate": 1.0
+     }
+    },
+    "fresh1_20261124": {
+     "detected": 33,
+     "detection_pct": 57.9,
+     "detection_ci": [
+      45.0,
+      69.8
+     ],
+     "false_alarms": 5,
+     "fpr_pct": 10.4,
+     "fpr_ci": [
+      4.5,
+      22.2
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 1.0,
+      "legitimate": 1.0
+     }
+    },
+    "fresh2_20261126": {
+     "detected": 34,
+     "detection_pct": 70.8,
+     "detection_ci": [
+      56.8,
+      81.8
+     ],
+     "false_alarms": 4,
+     "fpr_pct": 2.4,
+     "fpr_ci": [
+      0.9,
+      6.0
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 0.125,
+      "legitimate": 1.0
+     }
+    },
+    "fresh3_20261208": {
+     "detected": 43,
+     "detection_pct": 59.7,
+     "detection_ci": [
+      48.2,
+      70.3
+     ],
+     "false_alarms": 9,
+     "fpr_pct": 4.8,
+     "fpr_ci": [
+      2.6,
+      8.9
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 0.001,
+      "legitimate": 1.0
+     }
+    }
+   },
+   "tune_detection_pct": 68.6,
+   "tune_fpr_pct": 5.38
+  },
+  {
+   "max_age_days": 30,
+   "floor": 70,
+   "platform_rule": false,
+   "sets": {
+    "dev_20260808": {
+     "detected": 61,
+     "detection_pct": 76.2,
+     "detection_ci": [
+      65.9,
+      84.2
+     ],
+     "false_alarms": 9,
+     "fpr_pct": 4.2,
+     "fpr_ci": [
+      2.2,
+      7.9
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 0.125,
+      "legitimate": 1.0
+     }
+    },
+    "fresh1_20261124": {
+     "detected": 34,
+     "detection_pct": 59.6,
+     "detection_ci": [
+      46.7,
+      71.4
+     ],
+     "false_alarms": 5,
+     "fpr_pct": 10.4,
+     "fpr_ci": [
+      4.5,
+      22.2
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 0.5,
+      "legitimate": 1.0
+     }
+    },
+    "fresh2_20261126": {
+     "detected": 36,
+     "detection_pct": 75.0,
+     "detection_ci": [
+      61.2,
+      85.1
+     ],
+     "false_alarms": 4,
+     "fpr_pct": 2.4,
+     "fpr_ci": [
+      0.9,
+      6.0
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 0.0312,
+      "legitimate": 1.0
+     }
+    },
+    "fresh3_20261208": {
+     "detected": 44,
+     "detection_pct": 61.1,
+     "detection_ci": [
+      49.6,
+      71.5
+     ],
+     "false_alarms": 9,
+     "fpr_pct": 4.8,
+     "fpr_ci": [
+      2.6,
+      8.9
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 0.0005,
+      "legitimate": 1.0
+     }
+    }
+   },
+   "tune_detection_pct": 69.3,
+   "tune_fpr_pct": 5.38
+  },
+  {
+   "max_age_days": 60,
+   "floor": 70,
+   "platform_rule": false,
+   "sets": {
+    "dev_20260808": {
+     "detected": 62,
+     "detection_pct": 77.5,
+     "detection_ci": [
+      67.2,
+      85.3
+     ],
+     "false_alarms": 9,
+     "fpr_pct": 4.2,
+     "fpr_ci": [
+      2.2,
+      7.9
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 0.0625,
+      "legitimate": 1.0
+     }
+    },
+    "fresh1_20261124": {
+     "detected": 36,
+     "detection_pct": 63.2,
+     "detection_ci": [
+      50.2,
+      74.5
+     ],
+     "false_alarms": 5,
+     "fpr_pct": 10.4,
+     "fpr_ci": [
+      4.5,
+      22.2
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 0.125,
+      "legitimate": 1.0
+     }
+    },
+    "fresh2_20261126": {
+     "detected": 36,
+     "detection_pct": 75.0,
+     "detection_ci": [
+      61.2,
+      85.1
+     ],
+     "false_alarms": 4,
+     "fpr_pct": 2.4,
+     "fpr_ci": [
+      0.9,
+      6.0
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 0.0312,
+      "legitimate": 1.0
+     }
+    },
+    "fresh3_20261208": {
+     "detected": 45,
+     "detection_pct": 62.5,
+     "detection_ci": [
+      51.0,
+      72.8
+     ],
+     "false_alarms": 9,
+     "fpr_pct": 4.8,
+     "fpr_ci": [
+      2.6,
+      8.9
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 0.0002,
+      "legitimate": 1.0
+     }
+    }
+   },
+   "tune_detection_pct": 71.5,
+   "tune_fpr_pct": 5.38
+  },
+  {
+   "max_age_days": 90,
+   "floor": 70,
+   "platform_rule": false,
+   "sets": {
+    "dev_20260808": {
+     "detected": 62,
+     "detection_pct": 77.5,
+     "detection_ci": [
+      67.2,
+      85.3
+     ],
+     "false_alarms": 9,
+     "fpr_pct": 4.2,
+     "fpr_ci": [
+      2.2,
+      7.9
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 0.0625,
+      "legitimate": 1.0
+     }
+    },
+    "fresh1_20261124": {
+     "detected": 36,
+     "detection_pct": 63.2,
+     "detection_ci": [
+      50.2,
+      74.5
+     ],
+     "false_alarms": 5,
+     "fpr_pct": 10.4,
+     "fpr_ci": [
+      4.5,
+      22.2
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 0.125,
+      "legitimate": 1.0
+     }
+    },
+    "fresh2_20261126": {
+     "detected": 36,
+     "detection_pct": 75.0,
+     "detection_ci": [
+      61.2,
+      85.1
+     ],
+     "false_alarms": 4,
+     "fpr_pct": 2.4,
+     "fpr_ci": [
+      0.9,
+      6.0
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 0.0312,
+      "legitimate": 1.0
+     }
+    },
+    "fresh3_20261208": {
+     "detected": 45,
+     "detection_pct": 62.5,
+     "detection_ci": [
+      51.0,
+      72.8
+     ],
+     "false_alarms": 9,
+     "fpr_pct": 4.8,
+     "fpr_ci": [
+      2.6,
+      8.9
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 0.0002,
+      "legitimate": 1.0
+     }
+    }
+   },
+   "tune_detection_pct": 71.5,
+   "tune_fpr_pct": 5.38
+  },
+  {
+   "max_age_days": 180,
+   "floor": 70,
+   "platform_rule": false,
+   "sets": {
+    "dev_20260808": {
+     "detected": 64,
+     "detection_pct": 80.0,
+     "detection_ci": [
+      70.0,
+      87.3
+     ],
+     "false_alarms": 9,
+     "fpr_pct": 4.2,
+     "fpr_ci": [
+      2.2,
+      7.9
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 0.0156,
+      "legitimate": 1.0
+     }
+    },
+    "fresh1_20261124": {
+     "detected": 38,
+     "detection_pct": 66.7,
+     "detection_ci": [
+      53.7,
+      77.5
+     ],
+     "false_alarms": 5,
+     "fpr_pct": 10.4,
+     "fpr_ci": [
+      4.5,
+      22.2
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 0.0312,
+      "legitimate": 1.0
+     }
+    },
+    "fresh2_20261126": {
+     "detected": 37,
+     "detection_pct": 77.1,
+     "detection_ci": [
+      63.5,
+      86.7
+     ],
+     "false_alarms": 4,
+     "fpr_pct": 2.4,
+     "fpr_ci": [
+      0.9,
+      6.0
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 0.0156,
+      "legitimate": 1.0
+     }
+    },
+    "fresh3_20261208": {
+     "detected": 45,
+     "detection_pct": 62.5,
+     "detection_ci": [
+      51.0,
+      72.8
+     ],
+     "false_alarms": 9,
+     "fpr_pct": 4.8,
+     "fpr_ci": [
+      2.6,
+      8.9
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 0.0002,
+      "legitimate": 1.0
+     }
+    }
+   },
+   "tune_detection_pct": 74.5,
+   "tune_fpr_pct": 5.38
+  },
+  {
+   "max_age_days": 365,
+   "floor": 70,
+   "platform_rule": false,
+   "sets": {
+    "dev_20260808": {
+     "detected": 66,
+     "detection_pct": 82.5,
+     "detection_ci": [
+      72.7,
+      89.3
+     ],
+     "false_alarms": 9,
+     "fpr_pct": 4.2,
+     "fpr_ci": [
+      2.2,
+      7.9
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 0.0039,
+      "legitimate": 1.0
+     }
+    },
+    "fresh1_20261124": {
+     "detected": 41,
+     "detection_pct": 71.9,
+     "detection_ci": [
+      59.2,
+      81.9
+     ],
+     "false_alarms": 5,
+     "fpr_pct": 10.4,
+     "fpr_ci": [
+      4.5,
+      22.2
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 0.0039,
+      "legitimate": 1.0
+     }
+    },
+    "fresh2_20261126": {
+     "detected": 38,
+     "detection_pct": 79.2,
+     "detection_ci": [
+      65.7,
+      88.3
+     ],
+     "false_alarms": 4,
+     "fpr_pct": 2.4,
+     "fpr_ci": [
+      0.9,
+      6.0
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 0.0078,
+      "legitimate": 1.0
+     }
+    },
+    "fresh3_20261208": {
+     "detected": 46,
+     "detection_pct": 63.9,
+     "detection_ci": [
+      52.4,
+      74.0
+     ],
+     "false_alarms": 10,
+     "fpr_pct": 5.3,
+     "fpr_ci": [
+      2.9,
+      9.6
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 0.0001,
+      "legitimate": 1.0
+     }
+    }
+   },
+   "tune_detection_pct": 78.1,
+   "tune_fpr_pct": 5.38
+  },
+  {
+   "max_age_days": 0,
+   "floor": 0,
+   "platform_rule": true,
+   "sets": {
+    "dev_20260808": {
+     "detected": 57,
+     "detection_pct": 71.2,
+     "detection_ci": [
+      60.5,
+      80.0
+     ],
+     "false_alarms": 10,
+     "fpr_pct": 4.7,
+     "fpr_ci": [
+      2.6,
+      8.5
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 1.0,
+      "legitimate": 1.0
+     }
+    },
+    "fresh1_20261124": {
+     "detected": 32,
+     "detection_pct": 56.1,
+     "detection_ci": [
+      43.3,
+      68.2
+     ],
+     "false_alarms": 5,
+     "fpr_pct": 10.4,
+     "fpr_ci": [
+      4.5,
+      22.2
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 1.0,
+      "legitimate": 1.0
+     }
+    },
+    "fresh2_20261126": {
+     "detected": 30,
+     "detection_pct": 62.5,
+     "detection_ci": [
+      48.4,
+      74.8
+     ],
+     "false_alarms": 4,
+     "fpr_pct": 2.4,
+     "fpr_ci": [
+      0.9,
+      6.0
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 1.0,
+      "legitimate": 1.0
+     }
+    },
+    "fresh3_20261208": {
+     "detected": 32,
+     "detection_pct": 44.4,
+     "detection_ci": [
+      33.5,
+      55.9
+     ],
+     "false_alarms": 9,
+     "fpr_pct": 4.8,
+     "fpr_ci": [
+      2.6,
+      8.9
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 1.0,
+      "legitimate": 1.0
+     }
+    }
+   },
+   "tune_detection_pct": 65.0,
+   "tune_fpr_pct": 5.77
+  },
+  {
+   "max_age_days": 30,
+   "floor": 70,
+   "platform_rule": true,
+   "sets": {
+    "dev_20260808": {
+     "detected": 61,
+     "detection_pct": 76.2,
+     "detection_ci": [
+      65.9,
+      84.2
+     ],
+     "false_alarms": 10,
+     "fpr_pct": 4.7,
+     "fpr_ci": [
+      2.6,
+      8.5
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 0.125,
+      "legitimate": 1.0
+     }
+    },
+    "fresh1_20261124": {
+     "detected": 34,
+     "detection_pct": 59.6,
+     "detection_ci": [
+      46.7,
+      71.4
+     ],
+     "false_alarms": 5,
+     "fpr_pct": 10.4,
+     "fpr_ci": [
+      4.5,
+      22.2
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 0.5,
+      "legitimate": 1.0
+     }
+    },
+    "fresh2_20261126": {
+     "detected": 36,
+     "detection_pct": 75.0,
+     "detection_ci": [
+      61.2,
+      85.1
+     ],
+     "false_alarms": 4,
+     "fpr_pct": 2.4,
+     "fpr_ci": [
+      0.9,
+      6.0
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 0.0312,
+      "legitimate": 1.0
+     }
+    },
+    "fresh3_20261208": {
+     "detected": 44,
+     "detection_pct": 61.1,
+     "detection_ci": [
+      49.6,
+      71.5
+     ],
+     "false_alarms": 9,
+     "fpr_pct": 4.8,
+     "fpr_ci": [
+      2.6,
+      8.9
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 0.0005,
+      "legitimate": 1.0
+     }
+    }
+   },
+   "tune_detection_pct": 69.3,
+   "tune_fpr_pct": 5.77
+  },
+  {
+   "max_age_days": 90,
+   "floor": 70,
+   "platform_rule": true,
+   "sets": {
+    "dev_20260808": {
+     "detected": 62,
+     "detection_pct": 77.5,
+     "detection_ci": [
+      67.2,
+      85.3
+     ],
+     "false_alarms": 10,
+     "fpr_pct": 4.7,
+     "fpr_ci": [
+      2.6,
+      8.5
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 0.0625,
+      "legitimate": 1.0
+     }
+    },
+    "fresh1_20261124": {
+     "detected": 36,
+     "detection_pct": 63.2,
+     "detection_ci": [
+      50.2,
+      74.5
+     ],
+     "false_alarms": 5,
+     "fpr_pct": 10.4,
+     "fpr_ci": [
+      4.5,
+      22.2
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 0.125,
+      "legitimate": 1.0
+     }
+    },
+    "fresh2_20261126": {
+     "detected": 36,
+     "detection_pct": 75.0,
+     "detection_ci": [
+      61.2,
+      85.1
+     ],
+     "false_alarms": 4,
+     "fpr_pct": 2.4,
+     "fpr_ci": [
+      0.9,
+      6.0
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 0.0312,
+      "legitimate": 1.0
+     }
+    },
+    "fresh3_20261208": {
+     "detected": 45,
+     "detection_pct": 62.5,
+     "detection_ci": [
+      51.0,
+      72.8
+     ],
+     "false_alarms": 9,
+     "fpr_pct": 4.8,
+     "fpr_ci": [
+      2.6,
+      8.9
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 0.0002,
+      "legitimate": 1.0
+     }
+    }
+   },
+   "tune_detection_pct": 71.5,
+   "tune_fpr_pct": 5.77
+  },
+  {
+   "max_age_days": 180,
+   "floor": 70,
+   "platform_rule": true,
+   "sets": {
+    "dev_20260808": {
+     "detected": 64,
+     "detection_pct": 80.0,
+     "detection_ci": [
+      70.0,
+      87.3
+     ],
+     "false_alarms": 10,
+     "fpr_pct": 4.7,
+     "fpr_ci": [
+      2.6,
+      8.5
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 0.0156,
+      "legitimate": 1.0
+     }
+    },
+    "fresh1_20261124": {
+     "detected": 38,
+     "detection_pct": 66.7,
+     "detection_ci": [
+      53.7,
+      77.5
+     ],
+     "false_alarms": 5,
+     "fpr_pct": 10.4,
+     "fpr_ci": [
+      4.5,
+      22.2
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 0.0312,
+      "legitimate": 1.0
+     }
+    },
+    "fresh2_20261126": {
+     "detected": 37,
+     "detection_pct": 77.1,
+     "detection_ci": [
+      63.5,
+      86.7
+     ],
+     "false_alarms": 4,
+     "fpr_pct": 2.4,
+     "fpr_ci": [
+      0.9,
+      6.0
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 0.0156,
+      "legitimate": 1.0
+     }
+    },
+    "fresh3_20261208": {
+     "detected": 45,
+     "detection_pct": 62.5,
+     "detection_ci": [
+      51.0,
+      72.8
+     ],
+     "false_alarms": 9,
+     "fpr_pct": 4.8,
+     "fpr_ci": [
+      2.6,
+      8.9
+     ],
+     "mcnemar_vs_current": {
+      "phishing": 0.0002,
+      "legitimate": 1.0
+     }
+    }
+   },
+   "tune_detection_pct": 74.5,
+   "tune_fpr_pct": 5.77
+  }
+ ],
+ "selected_on_tuning_sets": {
+  "max_age_days": 365,
+  "floor": 70,
+  "platform_rule": false
+ },
+ "selection_rule": "highest tuning-set detection with tuning-set FPR no more than 1 percentage point above the current app"
+}

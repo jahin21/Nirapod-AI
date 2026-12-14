@@ -1,0 +1,41 @@
+{
+  "model_version": "url-rf-host-20261208T033619Z",
+  "n_per_class": 106,
+  "phishing": {
+    "flagged": 105,
+    "recall": 0.991,
+    "wilson": [
+      0.948,
+      0.998
+    ],
+    "classes": {
+      "suspicious": 97,
+      "dangerous": 8,
+      "safe": 1
+    }
+  },
+  "legit_homepages": {
+    "flagged": 40,
+    "fpr": 0.377,
+    "wilson": [
+      0.291,
+      0.472
+    ]
+  },
+  "legit_plus_/about/team": {
+    "flagged": 41,
+    "fpr": 0.387,
+    "wilson": [
+      0.3,
+      0.482
+    ]
+  },
+  "legit_plus_/login?next=/account": {
+    "flagged": 41,
+    "fpr": 0.387,
+    "wilson": [
+      0.3,
+      0.482
+    ]
+  }
+}

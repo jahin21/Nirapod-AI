@@ -1,0 +1,52 @@
+[
+ [
+  "https://amazon.de/ref=nav_logo",
+  78,
+  [
+   "The domain resembles Amazon but is not its official domain"
+  ]
+ ],
+ [
+  "https://amazonalexa.com/ref=nav_logo",
+  78,
+  [
+   "The domain resembles Amazon but is not its official domain"
+  ]
+ ],
+ [
+  "https://feeds.businessinsider.com/custom/all",
+  45,
+  [
+   "The validated URL model rates this website address as likely phishing"
+  ]
+ ],
+ [
+  "https://google.de/advanced_search?hl=en-MY&authuser=0",
+  78,
+  [
+   "The domain resembles Google but is not its official domain"
+  ]
+ ],
+ [
+  "https://www.google.com.hk/imghp?hl=en&ogbl",
+  78,
+  [
+   "The domain contains an unusually high number of subdomains",
+   "The domain resembles Google but is not its official domain"
+  ]
+ ],
+ [
+  "https://marketplace.visualstudio.com/vs",
+  45,
+  [
+   "The validated URL model rates this website address as likely phishing"
+  ]
+ ],
+ [
+  "https://play.uol.com.br/lp/pipoca?utm_source=home-organic&utm_medium=hiperlink&utm_campaign=home-organic-upl-universal-plus",
+  45,
+  [
+   "The domain contains an unusually high number of subdomains"
+  ]
+ ]
+]

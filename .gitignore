@@ -79,3 +79,17 @@ flutter_analyze_verbose.log
 flutter_analyze_verbose.err.log
 flutter_test.log
 flutter_test.err.log
+
+# Local backups and helper output - never source
+*.bak
+*.pre_*
+*.overwritten
+backend/main_head.py
+backend/models/candidate_revision/
+backend/models/model_manifest.backup_*.json
+push_result.txt
+push_toll_fix.bat
+push_all.bat
+git_status_check.bat
+git_status_result.txt
+/Claude outputs/

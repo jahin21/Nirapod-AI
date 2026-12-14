@@ -1,0 +1,218 @@
+{
+ "environment": {
+  "python": "3.13.14",
+  "sklearn": "1.7.1",
+  "platform": "Windows-11-10.0.26100-SP0",
+  "processor": "Intel64 Family 6 Model 154 Stepping 4, GenuineIntel"
+ },
+ "sets": {
+  "fresh1_20261124": {
+   "n_phishing": 57,
+   "n_legitimate": 48,
+   "versions": {
+    "original": {
+     "model_version": "embedded-baseline-v1",
+     "detected": 30,
+     "detection_pct": 52.6,
+     "detection_ci": [
+      39.9,
+      65.0
+     ],
+     "false_alarms": 12,
+     "false_alarm_pct": 25.0,
+     "false_alarm_ci": [
+      14.9,
+      38.8
+     ]
+    },
+    "corrected": {
+     "model_version": "url-rf-host-20261124T014848Z+msg-en-bn-20261126T010120Z",
+     "detected": 32,
+     "detection_pct": 56.1,
+     "detection_ci": [
+      43.3,
+      68.2
+     ],
+     "false_alarms": 7,
+     "false_alarm_pct": 14.6,
+     "false_alarm_ci": [
+      7.2,
+      27.2
+     ]
+    },
+    "final": {
+     "model_version": "url-rf-host-20261124T014848Z+msg-en-bn-20261126T010120Z",
+     "detected": 32,
+     "detection_pct": 56.1,
+     "detection_ci": [
+      43.3,
+      68.2
+     ],
+     "false_alarms": 5,
+     "false_alarm_pct": 10.4,
+     "false_alarm_ci": [
+      4.5,
+      22.2
+     ]
+    },
+    "model_alone": {
+     "detected": 29,
+     "detection_pct": 50.9,
+     "detection_ci": [
+      38.3,
+      63.4
+     ],
+     "false_alarms": 2,
+     "false_alarm_pct": 4.2,
+     "false_alarm_ci": [
+      1.2,
+      14.0
+     ]
+    }
+   },
+   "mcnemar": {
+    "original_vs_corrected": {
+     "phishing": 0.7905,
+     "legitimate": 0.1797
+    },
+    "corrected_vs_final": {
+     "phishing": 1.0,
+     "legitimate": 0.5
+    },
+    "original_vs_final": {
+     "phishing": 0.7905,
+     "legitimate": 0.0654
+    }
+   }
+  },
+  "fresh2_20261126": {
+   "n_phishing": 48,
+   "n_legitimate": 168,
+   "versions": {
+    "original": {
+     "model_version": "embedded-baseline-v1",
+     "detected": 26,
+     "detection_pct": 54.2,
+     "detection_ci": [
+      40.3,
+      67.4
+     ],
+     "false_alarms": 27,
+     "false_alarm_pct": 16.1,
+     "false_alarm_ci": [
+      11.3,
+      22.4
+     ]
+    },
+    "corrected": {
+     "model_version": "url-rf-host-20261124T014848Z+msg-en-bn-20261126T010120Z",
+     "detected": 30,
+     "detection_pct": 62.5,
+     "detection_ci": [
+      48.4,
+      74.8
+     ],
+     "false_alarms": 16,
+     "false_alarm_pct": 9.5,
+     "false_alarm_ci": [
+      5.9,
+      14.9
+     ]
+    },
+    "final": {
+     "model_version": "url-rf-host-20261124T014848Z+msg-en-bn-20261126T010120Z",
+     "detected": 30,
+     "detection_pct": 62.5,
+     "detection_ci": [
+      48.4,
+      74.8
+     ],
+     "false_alarms": 4,
+     "false_alarm_pct": 2.4,
+     "false_alarm_ci": [
+      0.9,
+      6.0
+     ]
+    },
+    "model_alone": {
+     "detected": 24,
+     "detection_pct": 50.0,
+     "detection_ci": [
+      36.4,
+      63.6
+     ],
+     "false_alarms": 1,
+     "false_alarm_pct": 0.6,
+     "false_alarm_ci": [
+      0.1,
+      3.3
+     ]
+    }
+   },
+   "mcnemar": {
+    "original_vs_corrected": {
+     "phishing": 0.2188,
+     "legitimate": 0.001
+    },
+    "corrected_vs_final": {
+     "phishing": 1.0,
+     "legitimate": 0.0005
+    },
+    "original_vs_final": {
+     "phishing": 0.2188,
+     "legitimate": 0.0
+    }
+   }
+  }
+ },
+ "latency": {
+  "url_pipeline_dns_assumed": {
+   "n_calls": 963,
+   "median_ms": 4.33,
+   "p95_ms": 7.36,
+   "mean_ms": 4.7
+  },
+  "url_features_only": {
+   "n_calls": 963,
+   "median_ms": 0.02,
+   "p95_ms": 0.04,
+   "mean_ms": 0.02
+  },
+  "url_model_only": {
+   "n_calls": 963,
+   "median_ms": 3.99,
+   "p95_ms": 6.56,
+   "mean_ms": 4.23
+  },
+  "dns_lookup_live": {
+   "n_calls": 120,
+   "median_ms": 122.53,
+   "p95_ms": 455.29,
+   "mean_ms": 183.19
+  },
+  "message_pipeline": {
+   "n_calls": 300,
+   "median_ms": 1.12,
+   "p95_ms": 4.43,
+   "mean_ms": 1.78
+  },
+  "message_model_only": {
+   "n_calls": 300,
+   "median_ms": 1.03,
+   "p95_ms": 2.25,
+   "mean_ms": 1.2
+  },
+  "model_load_ms": 295.9
+ },
+ "complexity": {
+  "url_rf_trees": 150,
+  "url_rf_mean_depth": 17.2,
+  "url_rf_total_nodes": 84818,
+  "url_features": 15,
+  "message_tfidf_features": 59685,
+  "model_files_kb": {
+   "message_model.joblib": 1648.8,
+   "url_model.joblib": 6686.4
+  }
+ }
+}

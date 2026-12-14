@@ -1,0 +1,464 @@
+[
+ {
+  "id": "B00",
+  "status": "PASS",
+  "severity": "info",
+  "detail": "setup: two accounts registered (200, 200)"
+ },
+ {
+  "id": "B01",
+  "status": "PASS",
+  "severity": "high",
+  "detail": "user B cannot delete user A's scan (HTTP 404)"
+ },
+ {
+  "id": "B02",
+  "status": "PASS",
+  "severity": "high",
+  "detail": "user B's history does not contain A's scan"
+ },
+ {
+  "id": "B03",
+  "status": "PASS",
+  "severity": "medium",
+  "detail": "user B cannot mark A's notification read (HTTP 200, A unread=True)"
+ },
+ {
+  "id": "B04",
+  "status": "PASS",
+  "severity": "high",
+  "detail": "export of B contains nothing of A"
+ },
+ {
+  "id": "B05",
+  "status": "PASS",
+  "severity": "high",
+  "detail": "'save scan history' OFF stops saving (total 1 -> 1; settings HTTP 200)"
+ },
+ {
+  "id": "B06",
+  "status": "PASS",
+  "severity": "medium",
+  "detail": "'scan notifications' OFF stops notifications"
+ },
+ {
+  "id": "B07",
+  "status": "PASS",
+  "severity": "high",
+  "detail": "OCR text (codes, account numbers) not stored in history"
+ },
+ {
+  "id": "B08",
+  "status": "PASS",
+  "severity": "high",
+  "detail": "QR credentials/query tokens not stored"
+ },
+ {
+  "id": "B09",
+  "status": "PASS",
+  "severity": "high",
+  "detail": "notifications do not contain scanned text"
+ },
+ {
+  "id": "B10",
+  "status": "PASS",
+  "severity": "medium",
+  "detail": "history offset overflow -> HTTP 200"
+ },
+ {
+  "id": "B11",
+  "status": "PASS",
+  "severity": "medium",
+  "detail": "history limit negative -> HTTP 200"
+ },
+ {
+  "id": "B12",
+  "status": "PASS",
+  "severity": "medium",
+  "detail": "history limit huge -> HTTP 200"
+ },
+ {
+  "id": "B13",
+  "status": "PASS",
+  "severity": "medium",
+  "detail": "analytics days overflow -> HTTP 200"
+ },
+ {
+  "id": "B14",
+  "status": "PASS",
+  "severity": "medium",
+  "detail": "analytics days negative -> HTTP 200"
+ },
+ {
+  "id": "B15",
+  "status": "PASS",
+  "severity": "medium",
+  "detail": "history search wildcard -> HTTP 200"
+ },
+ {
+  "id": "B16",
+  "status": "PASS",
+  "severity": "medium",
+  "detail": "history unknown type -> HTTP 200"
+ },
+ {
+  "id": "B17",
+  "status": "PASS",
+  "severity": "medium",
+  "detail": "delete history id overflow -> HTTP 404"
+ },
+ {
+  "id": "B18",
+  "status": "PASS",
+  "severity": "medium",
+  "detail": "notification id overflow -> HTTP 404"
+ },
+ {
+  "id": "B20",
+  "status": "PASS",
+  "severity": "medium",
+  "detail": "null byte -> HTTP 200"
+ },
+ {
+  "id": "B21",
+  "status": "PASS",
+  "severity": "medium",
+  "detail": "RTL override -> HTTP 200"
+ },
+ {
+  "id": "B22",
+  "status": "PASS",
+  "severity": "medium",
+  "detail": "emoji only -> HTTP 200"
+ },
+ {
+  "id": "B23",
+  "status": "PASS",
+  "severity": "medium",
+  "detail": "zero-width -> HTTP 200"
+ },
+ {
+  "id": "B24",
+  "status": "PASS",
+  "severity": "medium",
+  "detail": "10k chars -> HTTP 200"
+ },
+ {
+  "id": "B25",
+  "status": "PASS",
+  "severity": "medium",
+  "detail": "bengali -> HTTP 200"
+ },
+ {
+  "id": "B26",
+  "status": "PASS",
+  "severity": "medium",
+  "detail": "only url -> HTTP 200"
+ },
+ {
+  "id": "B27",
+  "status": "PASS",
+  "severity": "medium",
+  "detail": "IPv6 url -> HTTP 200"
+ },
+ {
+  "id": "B28",
+  "status": "PASS",
+  "severity": "medium",
+  "detail": "IPv6 public -> HTTP 200"
+ },
+ {
+  "id": "B30",
+  "status": "PASS",
+  "severity": "medium",
+  "detail": "javascript scheme -> url 200/dangerous, qr 200/dangerous (0.0s)"
+ },
+ {
+  "id": "B31",
+  "status": "PASS",
+  "severity": "medium",
+  "detail": "data url -> url 200/dangerous, qr 200/dangerous (0.0s)"
+ },
+ {
+  "id": "B32",
+  "status": "PASS",
+  "severity": "medium",
+  "detail": "file url -> url 200/dangerous, qr 200/dangerous (0.0s)"
+ },
+ {
+  "id": "B33",
+  "status": "PASS",
+  "severity": "medium",
+  "detail": "localhost -> url 200/inconclusive, qr 200/inconclusive (0.0s)"
+ },
+ {
+  "id": "B34",
+  "status": "PASS",
+  "severity": "medium",
+  "detail": "private ip -> url 200/dangerous, qr 200/dangerous (0.0s)"
+ },
+ {
+  "id": "B35",
+  "status": "PASS",
+  "severity": "medium",
+  "detail": "metadata ip -> url 200/dangerous, qr 200/dangerous (0.0s)"
+ },
+ {
+  "id": "B36",
+  "status": "PASS",
+  "severity": "medium",
+  "detail": "very long host -> url 200/inconclusive, qr 200/inconclusive (0.1s)"
+ },
+ {
+  "id": "B37",
+  "status": "PASS",
+  "severity": "medium",
+  "detail": "port -> url 200/inconclusive, qr 200/inconclusive (0.1s)"
+ },
+ {
+  "id": "B38",
+  "status": "PASS",
+  "severity": "medium",
+  "detail": "mixed case scheme -> url 200/inconclusive, qr 200/inconclusive (0.5s)"
+ },
+ {
+  "id": "B39",
+  "status": "PASS",
+  "severity": "medium",
+  "detail": "trailing dot -> url 200/safe, qr 200/safe (0.2s)"
+ },
+ {
+  "id": "B40",
+  "status": "PASS",
+  "severity": "high",
+  "detail": "QR with javascript: is not 'safe' (dangerous)"
+ },
+ {
+  "id": "B41",
+  "status": "PASS",
+  "severity": "medium",
+  "detail": "QR to cloud-metadata IP is not 'safe' (dangerous)"
+ },
+ {
+  "id": "B42",
+  "status": "PASS",
+  "severity": "low",
+  "detail": "trailing-dot official domain handled (safe, 9)"
+ },
+ {
+  "id": "B43",
+  "status": "PASS",
+  "severity": "low",
+  "detail": "wifi open -> HTTP 200, suspicious 50: This QR code connects to the Wi-Fi network 'Free_Airport_WiFi', which is open or uses obso"
+ },
+ {
+  "id": "B44",
+  "status": "PASS",
+  "severity": "low",
+  "detail": "sms premium -> HTTP 200, suspicious 55: This QR code prepares a text message to the short code 32665, which may be a premium-rate "
+ },
+ {
+  "id": "B45",
+  "status": "PASS",
+  "severity": "low",
+  "detail": "tel -> HTTP 200, safe 18: QR contains non-website data and no strong phishing indicators were detected."
+ },
+ {
+  "id": "B46",
+  "status": "PASS",
+  "severity": "low",
+  "detail": "mailto -> HTTP 200, suspicious 45: The message contains a request to click, verify, or sign in"
+ },
+ {
+  "id": "B47",
+  "status": "PASS",
+  "severity": "low",
+  "detail": "otpauth -> HTTP 200, suspicious 60: This QR code adds a two-factor (authenticator) secret to an app."
+ },
+ {
+  "id": "B48",
+  "status": "PASS",
+  "severity": "low",
+  "detail": "vcard -> HTTP 200, dangerous 78: The website does not use an encrypted HTTPS connection"
+ },
+ {
+  "id": "B49",
+  "status": "PASS",
+  "severity": "low",
+  "detail": "geo -> HTTP 200, safe 12: QR contains non-website data and no strong phishing indicators were detected."
+ },
+ {
+  "id": "B50",
+  "status": "PASS",
+  "severity": "low",
+  "detail": "crypto -> HTTP 200, suspicious 55: This QR code requests a cryptocurrency payment."
+ },
+ {
+  "id": "B51",
+  "status": "PASS",
+  "severity": "medium",
+  "detail": "link hidden inside contact QR is checked (dangerous)"
+ },
+ {
+  "id": "B52",
+  "status": "PASS",
+  "severity": "low",
+  "detail": "2FA-secret QR is warned about (suspicious)"
+ },
+ {
+  "id": "B60",
+  "status": "PASS",
+  "severity": "medium",
+  "detail": "login works with upper-case email"
+ },
+ {
+  "id": "B61",
+  "status": "PASS",
+  "severity": "high",
+  "detail": "password change revokes other sessions (old 401, new 200)"
+ },
+ {
+  "id": "B62",
+  "status": "PASS",
+  "severity": "high",
+  "detail": "wrong current password refused (HTTP 403)"
+ },
+ {
+  "id": "B63",
+  "status": "PASS",
+  "severity": "medium",
+  "detail": "weak new password refused (HTTP 422)"
+ },
+ {
+  "id": "B64",
+  "status": "PASS",
+  "severity": "high",
+  "detail": "token invalid after logout (401)"
+ },
+ {
+  "id": "B65",
+  "status": "PASS",
+  "severity": "high",
+  "detail": "deleted account: delete 200, old token 401, login 401"
+ },
+ {
+  "id": "B66",
+  "status": "PASS",
+  "severity": "low",
+  "detail": "email can be re-registered after account deletion (HTTP 200)"
+ },
+ {
+  "id": "B67",
+  "status": "PASS",
+  "severity": "high",
+  "detail": "same email in upper case cannot register twice (HTTP 409)"
+ },
+ {
+  "id": "B68",
+  "status": "PASS",
+  "severity": "low",
+  "detail": "blank (spaces-only) name refused (HTTP 422)"
+ },
+ {
+  "id": "B69",
+  "status": "PASS",
+  "severity": "info",
+  "detail": "HTML in name handled (HTTP 200; stored as text)"
+ },
+ {
+  "id": "B70",
+  "status": "PASS",
+  "severity": "medium",
+  "detail": "malformed Authorization 'Bearer …' -> HTTP 401"
+ },
+ {
+  "id": "B71",
+  "status": "PASS",
+  "severity": "medium",
+  "detail": "malformed Authorization 'Bearer xxxxx…' -> HTTP 401"
+ },
+ {
+  "id": "B72",
+  "status": "PASS",
+  "severity": "medium",
+  "detail": "malformed Authorization 'Basic abc…' -> HTTP 401"
+ },
+ {
+  "id": "B73",
+  "status": "PASS",
+  "severity": "high",
+  "detail": "cannot change email to another user's email (HTTP 403)"
+ },
+ {
+  "id": "B74",
+  "status": "PASS",
+  "severity": "low",
+  "detail": "name change without password works (HTTP 200)"
+ },
+ {
+  "id": "B75",
+  "status": "PASS",
+  "severity": "low",
+  "detail": "1-character name refused (HTTP 422)"
+ },
+ {
+  "id": "B76",
+  "status": "PASS",
+  "severity": "low",
+  "detail": "report_type must be a known category, free text accepted? (HTTP 422)"
+ },
+ {
+  "id": "B77",
+  "status": "PASS",
+  "severity": "low",
+  "detail": "whitespace-only chat message refused (HTTP 422)"
+ },
+ {
+  "id": "B78",
+  "status": "PASS",
+  "severity": "low",
+  "detail": "blank support ticket refused (HTTP 422)"
+ },
+ {
+  "id": "B79",
+  "status": "PASS",
+  "severity": "low",
+  "detail": "help search with odd input (HTTP 200)"
+ },
+ {
+  "id": "B80",
+  "status": "PASS",
+  "severity": "low",
+  "detail": "history pages do not overlap [760, 759] / [758, 706]"
+ },
+ {
+  "id": "B81",
+  "status": "PASS",
+  "severity": "low",
+  "detail": "history search finds stored hosts (total 3)"
+ },
+ {
+  "id": "B82",
+  "status": "PASS",
+  "severity": "medium",
+  "detail": "unresolvable domain answers in 0.1s (HTTP 200)"
+ },
+ {
+  "id": "B83",
+  "status": "PASS",
+  "severity": "medium",
+  "detail": "message with 40 links answers in 0.1s (HTTP 200)"
+ },
+ {
+  "id": "B84",
+  "status": "PASS",
+  "severity": "medium",
+  "detail": "malformed JSON -> HTTP 422, no traceback"
+ },
+ {
+  "id": "B85",
+  "status": "PASS",
+  "severity": "low",
+  "detail": "wrong type for content -> HTTP 422"
+ }
+]

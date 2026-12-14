@@ -1,0 +1,96 @@
+{
+ "date": "20261124",
+ "phishing_domains": 57,
+ "legitimate_sites": 48,
+ "phish_resolving_at_test": 2,
+ "live_dns": {
+  "after_model_version": "url-rf-host-20261124T014848Z",
+  "before_model_version": "embedded-baseline-v1",
+  "phishing": {
+   "n": 57,
+   "before_flagged": 56,
+   "after_flagged": 56,
+   "before_rate": 0.982,
+   "after_rate": 0.982,
+   "before_wilson": [
+    0.907,
+    0.997
+   ],
+   "after_wilson": [
+    0.907,
+    0.997
+   ],
+   "mcnemar_p": 1.0
+  },
+  "legitimate": {
+   "n": 48,
+   "before_flagged": 12,
+   "after_flagged": 7,
+   "before_rate": 0.25,
+   "after_rate": 0.146,
+   "before_wilson": [
+    0.149,
+    0.388
+   ],
+   "after_wilson": [
+    0.072,
+    0.272
+   ],
+   "mcnemar_p": 0.179688
+  }
+ },
+ "dns_assumed": {
+  "after_model_version": "url-rf-host-20261124T014848Z",
+  "before_model_version": "embedded-baseline-v1",
+  "phishing": {
+   "n": 57,
+   "before_flagged": 30,
+   "after_flagged": 32,
+   "before_rate": 0.526,
+   "after_rate": 0.561,
+   "before_wilson": [
+    0.399,
+    0.65
+   ],
+   "after_wilson": [
+    0.433,
+    0.682
+   ],
+   "mcnemar_p": 0.790527
+  },
+  "legitimate": {
+   "n": 48,
+   "before_flagged": 12,
+   "after_flagged": 7,
+   "before_rate": 0.25,
+   "after_rate": 0.146,
+   "before_wilson": [
+    0.149,
+    0.388
+   ],
+   "after_wilson": [
+    0.072,
+    0.272
+   ],
+   "mcnemar_p": 0.179688
+  }
+ },
+ "model_only": {
+  "recall": 0.509,
+  "recall_wilson": [
+   0.383,
+   0.634
+  ],
+  "fpr": 0.042,
+  "fpr_wilson": [
+   0.012,
+   0.14
+  ]
+ },
+ "after_false_alarm_reasons": {
+  "The domain resembles Amazon but is not its official domain": 2,
+  "The validated URL model rates this website address as likely phishing": 2,
+  "The domain resembles Google but is not its official domain": 2,
+  "The domain contains an unusually high number of subdomains": 2
+ }
+}

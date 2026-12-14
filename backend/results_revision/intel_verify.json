@@ -1,0 +1,104 @@
+{
+ "set": "fresh3_20261208_phish.txt",
+ "n_phish": 72,
+ "n_legit": 216,
+ "detected": 51,
+ "false_alarms": 10,
+ "dangerous_legit": 0,
+ "latency_ms_first_pass_median": 89.4,
+ "latency_ms_first_pass_p95": 1177.8,
+ "latency_ms_cached_median": 3.1,
+ "phish_age_known": 59,
+ "phish_age_le365": 37,
+ "detection_pct": 70.8,
+ "fpr_pct": 4.6,
+ "example_reasons": [
+  [
+   "Suspicious terms detected: confirm",
+   "The website address was registered only 1 day ago"
+  ],
+  [
+   "The domain uses a top-level domain frequently abused by disposable sites",
+   "Suspicious terms detected: update",
+   "The website address was registered only 1 day ago"
+  ],
+  [
+   "The website does not use an encrypted HTTPS connection",
+   "The validated URL model rates this website address as likely phishing",
+   "The website address is new (registered about 8 months ago)"
+  ]
+ ],
+ "legit_flagged": [
+  [
+   "https://ask.dcloud.net.cn/article/38878",
+   "suspicious",
+   [
+    "The domain contains an unusually high number of subdomains"
+   ]
+  ],
+  [
+   "https://openclaw.ai/index.md",
+   "suspicious",
+   [
+    "The website address is new (registered about 10 months ago)"
+   ]
+  ],
+  [
+   "https://americansongwriter.com/feed/",
+   "suspicious",
+   [
+    "The domain name has a highly random, machine-generated pattern"
+   ]
+  ],
+  [
+   "https://russianlanguage.swing-zone.com/sex-znakomstva/",
+   "suspicious",
+   [
+    "The validated URL model rates this website address as likely phishing"
+   ]
+  ],
+  [
+   "https://www.london.gov.uk/home-page-london-city-hall",
+   "suspicious",
+   [
+    "The domain contains an unusually high number of subdomains"
+   ]
+  ],
+  [
+   "https://students-residents.aamc.org/applying-medical-school/applying-medical-school-process/applying-medical-school-amcas/",
+   "suspicious",
+   [
+    "The validated URL model rates this website address as likely phishing"
+   ]
+  ],
+  [
+   "https://www.businesstimes.com.sg/global",
+   "suspicious",
+   [
+    "The domain contains an unusually high number of subdomains"
+   ]
+  ],
+  [
+   "https://www.gamesindustry.biz/feed",
+   "suspicious",
+   [
+    "The domain name has a highly random, machine-generated pattern"
+   ]
+  ],
+  [
+   "https://www.townandcountrymag.com/offers/premium-membership/?cds_tracking_code=tocpanelnav",
+   "suspicious",
+   [
+    "The domain name has a highly random, machine-generated pattern"
+   ]
+  ],
+  [
+   "https://www.nst.com.my/cdn-cgi/content?id=ZhJuuUPBIX5uHISfyWoL8cbp8Oaj_ezY7.3YlZCPSXw-1796695945.2763567-1.2.1.1-Y1wfIUUfvKBAdZckfvbVpSPFKH57hZPRlZC.BqU7pScIjVEnbwwsBeDWpD7.Jwqj",
+   "suspicious",
+   [
+    "The domain contains an unusually high number of subdomains"
+   ]
+  ]
+ ],
+ "feed_status": "loaded (300 URLs)"
+}

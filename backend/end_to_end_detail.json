@@ -1,0 +1,309 @@
+{
+ "model_version": "url-rf-host-20261124T014848Z",
+ "phish_dns_unresolved": 97,
+ "legit_dns_unresolved": 38,
+ "phish_flagged_only_because_dns": 26,
+ "legit_flagged_only_because_dns": 35,
+ "false_alarm_reasons": {
+  "The domain has no reachable DNS record and could not be verified": 38,
+  "The domain name has a highly random, machine-generated pattern": 4,
+  "Suspicious terms detected": 1
+ },
+ "detected_reasons": {
+  "The domain has no reachable DNS record and could not be verified": 97,
+  "The validated URL model rates this website address as likely phishing": 59,
+  "The website does not use an encrypted HTTPS connection": 47,
+  "The domain contains an unusually high number of subdomains": 11,
+  "The domain uses a top-level domain frequently abused by disposable sit": 9,
+  "Suspicious terms detected": 6,
+  "The domain name has a highly random, machine-generated pattern": 5,
+  "The domain resembles Whatsapp but is not its official domain": 2,
+  "The domain resembles Facebook but is not its official domain": 1,
+  "The domain resembles Google but is not its official domain": 1
+ },
+ "false_alarms": [
+  [
+   "https://gtld-servers.net/",
+   62,
+   [
+    "The domain has no reachable DNS record and could not be verified"
+   ]
+  ],
+  [
+   "https://akamai.net/",
+   62,
+   [
+    "The domain has no reachable DNS record and could not be verified"
+   ]
+  ],
+  [
+   "https://ezviz7.com/",
+   62,
+   [
+    "The domain has no reachable DNS record and could not be verified"
+   ]
+  ],
+  [
+   "https://hicloudcam.com/",
+   62,
+   [
+    "The domain has no reachable DNS record and could not be verified"
+   ]
+  ],
+  [
+   "https://akamaiedge.net/",
+   62,
+   [
+    "The domain has no reachable DNS record and could not be verified"
+   ]
+  ],
+  [
+   "https://akadns.net/",
+   62,
+   [
+    "The domain has no reachable DNS record and could not be verified"
+   ]
+  ],
+  [
+   "https://apple-dns.net/",
+   62,
+   [
+    "The domain has no reachable DNS record and could not be verified"
+   ]
+  ],
+  [
+   "https://appsflyersdk.com/",
+   52,
+   [
+    "The domain name has a highly random, machine-generated pattern"
+   ]
+  ],
+  [
+   "https://aaplimg.com/",
+   62,
+   [
+    "The domain has no reachable DNS record and could not be verified"
+   ]
+  ],
+  [
+   "https://microsoftonline.com/",
+   62,
+   [
+    "The domain has no reachable DNS record and could not be verified"
+   ]
+  ],
+  [
+   "https://trafficmanager.net/",
+   62,
+   [
+    "The domain has no reachable DNS record and could not be verified"
+   ]
+  ],
+  [
+   "https://office.net/",
+   62,
+   [
+    "The domain has no reachable DNS record and could not be verified"
+   ]
+  ],
+  [
+   "https://ripn.net/",
+   62,
+   [
+    "The domain has no reachable DNS record and could not be verified"
+   ]
+  ],
+  [
+   "https://windowsupdate.com/",
+   62,
+   [
+    "Suspicious terms detected",
+    "The domain has no reachable DNS record and could not be verified"
+   ]
+  ],
+  [
+   "https://googlesyndication.com/",
+   62,
+   [
+    "The domain name has a highly random, machine-generated pattern",
+    "The domain has no reachable DNS record and could not be verified"
+   ]
+  ],
+  [
+   "https://gvt1.com/",
+   62,
+   [
+    "The domain has no reachable DNS record and could not be verified"
+   ]
+  ],
+  [
+   "https://cdninstagram.com/",
+   62,
+   [
+    "The domain has no reachable DNS record and could not be verified"
+   ]
+  ],
+  [
+   "https://gwfb.net/",
+   62,
+   [
+    "The domain has no reachable DNS record and could not be verified"
+   ]
+  ],
+  [
+   "https://pv-cdn.net/",
+   62,
+   [
+    "The domain has no reachable DNS record and could not be verified"
+   ]
+  ],
+  [
+   "https://tiktokcdn.com/",
+   62,
+   [
+    "The domain has no reachable DNS record and could not be verified"
+   ]
+  ],
+  [
+   "https://akam.net/",
+   62,
+   [
+    "The domain has no reachable DNS record and could not be verified"
+   ]
+  ],
+  [
+   "https://gvt2.com/",
+   62,
+   [
+    "The domain has no reachable DNS record and could not be verified"
+   ]
+  ],
+  [
+   "https://edgekey.net/",
+   62,
+   [
+    "The domain has no reachable DNS record and could not be verified"
+   ]
+  ],
+  [
+   "https://ytimg.com/",
+   62,
+   [
+    "The domain has no reachable DNS record and could not be verified"
+   ]
+  ],
+  [
+   "https://root-servers.net/",
+   62,
+   [
+    "The domain has no reachable DNS record and could not be verified"
+   ]
+  ],
+  [
+   "https://edgesuite.net/",
+   62,
+   [
+    "The domain has no reachable DNS record and could not be verified"
+   ]
+  ],
+  [
+   "https://workbox.dk/",
+   62,
+   [
+    "The domain has no reachable DNS record and could not be verified"
+   ]
+  ],
+  [
+   "https://a2z.com/",
+   62,
+   [
+    "The domain has no reachable DNS record and could not be verified"
+   ]
+  ],
+  [
+   "https://google-analytics.com/",
+   62,
+   [
+    "The domain has no reachable DNS record and could not be verified"
+   ]
+  ],
+  [
+   "https://criteo.com/",
+   62,
+   [
+    "The domain has no reachable DNS record and could not be verified"
+   ]
+  ],
+  [
+   "https://dnsowl.com/",
+   62,
+   [
+    "The domain has no reachable DNS record and could not be verified"
+   ]
+  ],
+  [
+   "https://cdn77.org/",
+   62,
+   [
+    "The domain has no reachable DNS record and could not be verified"
+   ]
+  ],
+  [
+   "https://app-measurement.com/",
+   62,
+   [
+    "The domain has no reachable DNS record and could not be verified"
+   ]
+  ],
+  [
+   "https://amazon-adsystem.com/",
+   62,
+   [
+    "The domain name has a highly random, machine-generated pattern",
+    "The domain has no reachable DNS record and could not be verified"
+   ]
+  ],
+  [
+   "https://vedcdnlb.com/",
+   62,
+   [
+    "The domain has no reachable DNS record and could not be verified"
+   ]
+  ],
+  [
+   "https://prodregistryv2.org/",
+   52,
+   [
+    "The domain name has a highly random, machine-generated pattern"
+   ]
+  ],
+  [
+   "https://amazon.dev/",
+   62,
+   [
+    "The domain has no reachable DNS record and could not be verified"
+   ]
+  ],
+  [
+   "https://miit.gov.cn/",
+   62,
+   [
+    "The domain has no reachable DNS record and could not be verified"
+   ]
+  ],
+  [
+   "https://msftncsi.com/",
+   62,
+   [
+    "The domain has no reachable DNS record and could not be verified"
+   ]
+  ],
+  [
+   "https://iiko.it/",
+   62,
+   [
+    "The domain has no reachable DNS record and could not be verified"
+   ]
+  ]
+ ]
+}

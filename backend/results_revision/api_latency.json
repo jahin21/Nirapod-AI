@@ -1,0 +1,15 @@
+{
+ "url": {
+  "n": 50,
+  "median_ms": 35.9,
+  "p95_ms": 64.8,
+  "max_ms": 210.7
+ },
+ "message": {
+  "n": 40,
+  "median_ms": 38.2,
+  "p95_ms": 84.7,
+  "max_ms": 230.5
+ },
+ "note": "Local server on the development laptop; URL scans include live DNS lookups; Safe Browsing disabled."
+}
