@@ -244,7 +244,7 @@ MESSAGE_SAMPLES = [
 SCAM_RULES = os.environ.get("NIRAPOD_SCAM_RULES", "on").lower() not in ("0", "off", "false", "no")
 _MONEY = r"(?:(?:rm|\$|usd|us\$|€|£|৳|tk|bdt|rs\.?|inr)\s?\d[\d,.]*k?|\d[\d,.]*\s?(?:rm|usd|dollars?|ringgit|taka|টাকা))"
 SCAM_RETURNS = (
-    r"\bguaranteed\s+(?:profits?|returns?|income|shares|payouts?|earnings|returns)\b|"
+    r"\bguarantee(?:d)?\s+(?:profits?|returns?|income|shares|payouts?|earnings|wins?|winnings)\b|"
     r"\brisk[- ]free\s+(?:investment|profits?|returns?|trading)\b|"
     r"\bdouble\s+your\s+(?:money|investment|crypto|bitcoin|btc|deposit)\b|"
     r"\b\d{1,3}\s?%\s+(?:daily|weekly|monthly|per day|per week|a day|a week)\s+(?:returns?|profits?|interest)\b|"
@@ -266,6 +266,42 @@ SCAM_PAYMENT = (
     r"\b(?:cash\s?app|venmo|zelle|western\s+union|moneygram|gift\s?cards?|itunes\s+cards?|google\s+play\s+cards?|"
     r"steam\s+cards?|usdt|bitcoin|btc|crypto(?:currency)?\s+wallet|wallet\s+address|binance|touch\s?'?n\s?go|duitnow)\b|"
     r"(?:বিকাশ|নগদ|রকেট)"
+)
+
+# Unlicensed online gambling / betting promotions (illegal in Malaysia and Singapore and a common
+# lead-in to deposit scams). Two separate signals are required so that sports news is not flagged.
+SCAM_GAMBLING_TERM = (
+    r"\b(?:sports?\s?book|live\s+casino|online\s+casino|casino|slots?\s+(?:game|machine)s?|jackpot|baccarat|"
+    r"sic\s?bo|roulette|betting|bet\s+(?:now|online)|odds|toto|4d|lottery|togel|judi(?:\s+online)?|"
+    r"mega888|918\s?kiss|scr888|pussy888|xe88|lucky\s?palace)\b|(?:জুয়া|বাজি|ক্যাসিনো)"
+)
+SCAM_GAMBLING_LURE = (
+    r"\b(?:welcome|deposit|sign[- ]?up|first\s+deposit|reload|referral)\s+bonus\b|\bbonus\s+(?:up\s+to\s+)?\d{1,3}\s?%|"
+    r"\bfree\s+(?:credit|kredit|bet|spins?)\b|\bkredit\s+percuma\b|\bguarantee(?:d)?\s+(?:payout|win|withdraw\w*)\b|"
+    r"\b(?:fast|instant|easy)\s+(?:payout|withdraw\w*|cash\s?out)\b|\bmin(?:imum)?\.?\s+deposit\b|"
+    r"\b(?:click|contact|whatsapp|chat|add)\b.{0,40}?\b(?:wa\.me|t\.me|telegram|whatsapp)\b"
+)
+
+# Fake marketplace "payment on hold - activate/verify to receive the buyer's money" scams
+# (Whatnot, Carousell, Facebook Marketplace, Shopee, eBay sellers).
+SCAM_PAYMENT_HOLD = (
+    r"\b(?:payments?|funds?|money|transactions?|transfers?)\b.{0,40}?\b(?:on\s+hold|held|pending|declined|frozen|suspended|"
+    r"blocked|not\s+(?:released|activated|verified))\b|"
+    r"\b(?:declined|processing|pending)\s*/?\s*(?:processing\s+)?payments?\b|"
+    r"\bbayaran\b.{0,30}?\b(?:ditahan|tertangguh|disekat)\b"
+)
+SCAM_PAYMENT_ACTIVATE = (
+    r"\b(?:activate|verify|upgrade|unlock|enable)\b.{0,40}?\b(?:instant\s*payment|seller\s+account|business\s+account|"
+    r"merchant\s+account|premium\s+account|receiv\w*)\b|"
+    r"\binstant\s*payment\s+(?:verification|activation)\b|"
+    r"\bto\s+receive\b.{0,40}?\b(?:payments?|funds?|money)\b|"
+    r"\b(?:aktifkan|sahkan|naik\s+taraf)\b.{0,30}?\b(?:akaun\s+penjual|terima\s+bayaran)\b"
+)
+# A company's "support" writing from a free mailbox (support.brand@outlook.com, ...@onmail.com).
+FREE_MAIL_SUPPORT = (
+    r"\b[\w.+-]*(?:support|help|service|team|admin|security|verif\w*|billing|payments?|authority|official|claims?)"
+    r"[\w.+-]*@(?:gmail|googlemail|outlook|hotmail|live|msn|yahoo|ymail|aol|onmail|proton(?:mail)?|pm|gmx|mail|"
+    r"yandex|icloud|zoho|tutanota|[\w-]+\.onmicrosoft)\.[a-z.]{2,6}\b"
 )
 
 # Fake bill / toll / fine / parcel-fee messages ("smishing"), common in the US, UK and Malaysia.
@@ -729,6 +765,31 @@ class DetectionModels:
                 risk_floors.append(75)
             if returns and job:
                 risk_floors.append(75)
+
+        if SCAM_RULES:
+            gamble_terms = set(m.group(0) for m in re.finditer(SCAM_GAMBLING_TERM, lowered))
+            gamble_lure = re.search(SCAM_GAMBLING_LURE, lowered)
+            if gamble_terms and gamble_lure:
+                reasons.append(
+                    "The message promotes online gambling or betting with bonuses or 'guaranteed' payouts "
+                    "(unlicensed betting promotions are illegal in Malaysia and Singapore and often lead to deposit scams)"
+                )
+                risk_floors.append(75)
+            hold = re.search(SCAM_PAYMENT_HOLD, lowered)
+            activate = re.search(SCAM_PAYMENT_ACTIVATE, lowered)
+            free_support = re.search(FREE_MAIL_SUPPORT, lowered)
+            if hold and activate:
+                reasons.append(
+                    "The message says a payment is on hold and asks you to activate, verify or upgrade "
+                    "your account to receive it (a common scam against online sellers)"
+                )
+                risk_floors.append(80)
+            if free_support:
+                reasons.append(
+                    "Someone claiming to be official support asks you to write to a free email address "
+                    f"({free_support.group(0)}); real companies use their own domain"
+                )
+                risk_floors.append(70 if (hold or activate) else 50)
 
         if SCAM_RULES:
             bill = re.search(SCAM_BILL_SUBJECT, lowered)
