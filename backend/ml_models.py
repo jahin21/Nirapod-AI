@@ -268,6 +268,82 @@ SCAM_PAYMENT = (
     r"(?:বিকাশ|নগদ|রকেট)"
 )
 
+# Fake bill / toll / fine / parcel-fee messages ("smishing"), common in the US, UK and Malaysia.
+SCAM_BILL_SUBJECT = (
+    r"\b(?:unpaid|outstanding|overdue|pending|unsettled)\s+(?:\w+\s+){0,2}?"
+    r"(?:tolls?|bills?|fines?|tickets?|invoices?|fees?|charges?|balance|payment|customs|duty|duties|summons)\b|"
+    r"\btoll\s+(?:evasion|violation|bill|notice|balance|charges?|fees?)\b|"
+    r"\b(?:e-?z\s?pass|fastrak|sunpass|txtag|peach\s?pass|i-?pass|the\s+toll\s+roads|toll\s+services?)\b|"
+    r"\b(?:parcel|package|shipment|delivery)\b.{0,80}?\b(?:customs|redelivery|shipping|delivery|handling)\s+(?:fee|charge|payment)\b|"
+    r"\b(?:parcel|package|shipment)\b.{0,60}?\b(?:could\s+not|cannot|can't|was\s+not|unable\s+to)\s+be\s+delivered\b|"
+    r"\b(?:traffic|parking|speeding)\s+(?:fine|ticket|violation|summons)\b|"
+    r"\b(?:saman|bil|denda)\s+(?:tertunggak|belum\s+(?:dibayar|dijelaskan))\b|"
+    r"(?:বকেয়া|বকেয়া)\s*(?:বিল|টোল|জরিমানা)"
+)
+SCAM_BILL_PRESSURE = (
+    r"\blate\s+(?:fees?|charges?|penalt(?:y|ies))\b|\bpenalt(?:y|ies)\b|"
+    r"\breported\s+to\s+(?:the\s+)?(?:dmv|credit\s+bureaus?|collections?|police|authorities)\b|"
+    r"\b(?:licen[cs]e|registration|vehicle|road\s+tax)\b.{0,40}?\b(?:suspended|revoked|blocked|cancelled|canceled)\b|"
+    r"\b(?:within|in\s+the\s+next)\s+\d{1,2}\s*(?:hours?|hrs?|h)\b|\b(?:today|tonight)\s+only\b|"
+    r"\blegal\s+action\b|\bdebt\s+collect\w*|\bdikenakan\s+(?:denda|tindakan)\b|\btindakan\s+undang-undang\b"
+)
+# "Reply Y, then reopen the message to activate the link" is a known trick to get
+# around iMessage/RCS disabling links from unknown senders. Legitimate senders do not do this.
+SCAM_LINK_ACTIVATION = (
+    r"\breply\s+(?:with\s+)?[\"'“‘]?y(?:es)?[\"'”’]?\b.{0,120}?\b(?:activate|enable|open|click|access)\b.{0,20}?\blink\b|"
+    r"\b(?:copy|paste)\s+(?:the\s+|this\s+)?link\s+(?:to|into|in)\s+(?:your\s+)?(?:safari|chrome|browser)\b|"
+    r"\b(?:exit|close)\s+(?:the|this)\s+(?:text\s+)?message\s+and\s+(?:open|reopen)\s+it\s+again\b"
+)
+# Host labels such as "com-" in "getipass.com-ticketot.world" make a site look like a .com address.
+FAKE_TLD_LABEL = r"^(?:com|net|org|gov)-[a-z0-9]"
+_BARE_TLDS = (
+    "com|net|org|info|biz|world|xyz|top|live|shop|click|site|online|icu|vip|cc|io|me|co|us|uk|my|bd|"
+    "link|app|store|support|help|services?|cfd|sbs|bond|win|lat|today|life|pro|one|cyou|buzz|rest|monster"
+)
+BARE_DOMAIN = (
+    r"(?<![@\w./-])((?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.){1,4}(?:" + _BARE_TLDS + r"))"
+    r"(/[^\s<>\"']*)?(?![\w@-])"
+)
+
+
+def repair_ocr_urls(text):
+    """Re-join links that screen-text reading (OCR) split across lines, e.g.
+    'https://getipass.com-' + newline + 'ticketot.world/vip'."""
+    previous = None
+    while previous != text:
+        previous = text
+        text = re.sub(
+            r"((?:https?://|www\.)[^\s<>\"']*[-./_])[ \t]*\r?\n[ \t]*([A-Za-z0-9])",
+            r"\1\2",
+            text,
+            flags=re.IGNORECASE,
+        )
+        # Same split when the lines were joined with a space: "https://site.com- rest.world/x".
+        text = re.sub(
+            r"((?:https?://|www\.)[^\s<>\"']*[-.])[ \t]+([a-z0-9][a-z0-9-]*\.[a-z]{2,}[^\s<>\"']*)",
+            r"\1\2",
+            text,
+            flags=re.IGNORECASE,
+        )
+    return text
+
+
+def find_links(text):
+    """Return explicit links plus bare domains written without https:// (OCR often drops it)."""
+    links = [u.rstrip(".,);]!?:") for u in re.findall(r"https?://[^\s<>\"']+", text, flags=re.IGNORECASE)]
+    links += ["https://" + u.rstrip(".,);]!?:") for u in re.findall(r"(?<![/\w])www\.[^\s<>\"']+", text, flags=re.IGNORECASE)]
+    stripped = re.sub(r"(?:https?://|www\.)[^\s<>\"']+", " ", text, flags=re.IGNORECASE)
+    for host, path in re.findall(BARE_DOMAIN, stripped.lower()):
+        # A bare word with a path ("site.world/vip") or a hyphenated host is a link;
+        # a plain "example.com" mention is also checked but needs a dot-separated host.
+        links.append("https://" + host + (path or "").rstrip(".,);]!?:"))
+    seen, out = set(), []
+    for link in links:
+        if link.lower() not in seen:
+            seen.add(link.lower())
+            out.append(link)
+    return out
+
 class DetectionModels:
     def __init__(self):
         self.model_version = "embedded-baseline-v1"
@@ -432,6 +508,21 @@ class DetectionModels:
         if host.startswith("xn--") or ".xn--" in host:
             risk_floors.append(75)
             reasons.append("The domain uses internationalized encoding that can hide look-alike characters")
+        # Only when a subdomain sits in front ("getipass.com-ticketot.world"): the
+        # registered name then starts with "com-" so the address reads as getipass.com.
+        fake_tld = (
+            primary_label
+            if re.match(FAKE_TLD_LABEL, primary_label)
+            and len(host_labels) >= len(domain.split(".")) + 1
+            and host_labels[0] != "www"
+            else None
+        )
+        if fake_tld:
+            risk_floors.append(80)
+            reasons.append(
+                f"The address is disguised: '{fake_tld.split('-')[0]}-' makes it look like a .{fake_tld.split('-')[0]} "
+                f"website, but the real domain is {domain}"
+            )
         if domain.rsplit(".", 1)[-1] in HIGH_RISK_TLDS:
             risk_floors.append(48)
             reasons.append("The domain uses a top-level domain frequently abused by disposable sites")
@@ -552,9 +643,10 @@ class DetectionModels:
         return classification, risk, round(confidence, 4), reasons
 
     def predict_message(self, value):
+        value = repair_ocr_urls(value)
         normalized = " ".join(value.split()).strip()
         tokens = re.findall(r"[^\W_]+", normalized, flags=re.UNICODE)
-        has_url = bool(re.search(r"https?://|www\.", normalized, re.IGNORECASE))
+        has_url = bool(re.search(r"https?://|www\.", normalized, re.IGNORECASE)) or bool(find_links(normalized))
         has_digit = bool(re.search(r"\d", normalized))
         # Random or content-free input is not evidence of safety or danger.
         # Return an honest uncertainty result instead of a confident guess.
@@ -638,14 +730,34 @@ class DetectionModels:
             if returns and job:
                 risk_floors.append(75)
 
+        if SCAM_RULES:
+            bill = re.search(SCAM_BILL_SUBJECT, lowered)
+            pressure = re.search(SCAM_BILL_PRESSURE, lowered)
+            activation = re.search(SCAM_LINK_ACTIVATION, lowered)
+            asks_payment = re.search(r"\b(?:pay|payment|settle|bayar|পরিশোধ)\b", lowered)
+            if bill and (pressure or asks_payment):
+                reasons.append(
+                    "The message claims you owe a toll, fine, bill or delivery fee and pressures you to pay "
+                    "(a common text-message scam)"
+                )
+                risk_floors.append(72 if pressure and asks_payment else 60)
+            if activation:
+                reasons.append(
+                    "The message tells you to reply or copy the link into a browser to 'activate' it, "
+                    "a trick used to get around the phone's protection against links from unknown senders"
+                )
+                risk_floors.append(80)
+            if bill and activation:
+                risk_floors.append(90)
+
         credential_request = any("passwords, OTPs" in reason for reason in reasons)
         action_request = any("click, verify" in reason for reason in reasons)
         if credential_request and action_request:
             risk_floors.append(88)
 
-        embedded_urls = re.findall(r"https?://[^\s<>\"']+", value, flags=re.IGNORECASE)
+        embedded_urls = find_links(value)
         for embedded_url in embedded_urls[:3]:
-            url_result = self.predict_url(embedded_url.rstrip(".,);]"))
+            url_result = self.predict_url(embedded_url)
             if url_result[1] >= 70:
                 risk_floors.append(92)
                 reasons.append("The message contains a high-risk URL")
