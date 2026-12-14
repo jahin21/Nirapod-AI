@@ -340,6 +340,8 @@ SCAM_BILL_SUBJECT = (
     r"\b(?:parcel|package|shipment)\b.{0,60}?\b(?:could\s+not|cannot|can't|was\s+not|unable\s+to)\s+be\s+delivered\b|"
     r"\b(?:traffic|parking|speeding)\s+(?:fine|ticket|violation|summons)\b|"
     r"\b(?:saman|bil|denda)\s+(?:tertunggak|belum\s+(?:dibayar|dijelaskan))\b|"
+    r"\b(?:bungkusan|parsel|pakej|barang(?:an)?)\b.{0,60}?\b(?:tertahan|ditahan|disekat|gagal\s+dihantar)\b|"
+    r"\bcaj\s+(?:kastam|penghantaran|cukai|penghantaran\s+semula)\b|\b(?:held|stuck|detained)\s+(?:at|in|by)\s+customs\b|"
     r"(?:বকেয়া|বকেয়া)\s*(?:বিল|টোল|জরিমানা)"
 )
 SCAM_BILL_PRESSURE = (
@@ -347,6 +349,8 @@ SCAM_BILL_PRESSURE = (
     r"\breported\s+to\s+(?:the\s+)?(?:dmv|credit\s+bureaus?|collections?|police|authorities)\b|"
     r"\b(?:licen[cs]e|registration|vehicle|road\s+tax)\b.{0,40}?\b(?:suspended|revoked|blocked|cancelled|canceled)\b|"
     r"\b(?:within|in\s+the\s+next)\s+\d{1,2}\s*(?:hours?|hrs?|h)\b|\b(?:today|tonight)\s+only\b|"
+    r"\bsebelum\s+(?:esok|hari\s+ini|tengah\s+malam|\d)|\bdalam\s+(?:masa\s+)?\d{1,2}\s*jam\b|\bhari\s+ini\s+(?:sahaja|juga)\b|"
+    r"\bbefore\s+(?:tomorrow|midnight|tonight)\b|"
     r"\blegal\s+action\b|\bdebt\s+collect\w*|\bdikenakan\s+(?:denda|tindakan)\b|\btindakan\s+undang-undang\b"
 )
 # "Reply Y, then reopen the message to activate the link" is a known trick to get
@@ -363,7 +367,7 @@ _BARE_TLDS = (
     "link|app|store|support|help|services?|cfd|sbs|bond|win|lat|today|life|pro|one|cyou|buzz|rest|monster"
 )
 BARE_DOMAIN = (
-    r"(?<![@\w./-])((?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.){1,4}(?:" + _BARE_TLDS + r"))"
+    r"(?<![@\w.-])((?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.){1,4}(?:" + _BARE_TLDS + r"))"
     r"(/[^\s<>\"']*)?(?![\w@-])"
 )
 
