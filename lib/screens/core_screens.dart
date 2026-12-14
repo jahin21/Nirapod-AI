@@ -1492,6 +1492,12 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
     formats: const [BarcodeFormat.qrCode],
   );
   bool _handling = false;
+  // After returning from a result the same code is usually still in front of
+  // the camera. Ignore that same code for a short cooldown so it is not
+  // submitted again and again.
+  String? _lastValue;
+  DateTime _lastHandledAt = DateTime.fromMillisecondsSinceEpoch(0);
+  static const _sameCodeCooldown = Duration(seconds: 4);
 
   @override
   void dispose() {
@@ -1502,7 +1508,12 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
   Future<void> _analyzeQrValue(String rawValue) async {
     final value = rawValue.trim();
     if (value.isEmpty || _handling) return;
+    if (value == _lastValue &&
+        DateTime.now().difference(_lastHandledAt) < _sameCodeCooldown) {
+      return;
+    }
     _handling = true;
+    _lastValue = value;
     try {
       await _scanner.stop();
       if (!mounted) return;
@@ -1513,6 +1524,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
       );
     } finally {
       _handling = false;
+      _lastHandledAt = DateTime.now();
       if (mounted) {
         try {
           await _scanner.start();

@@ -330,6 +330,22 @@ FREE_MAIL_SUPPORT = (
     r"yandex|icloud|zoho|tutanota|[\w-]+\.onmicrosoft)\.[a-z.]{2,6}\b"
 )
 
+# "Hi Mum, my phone broke, this is my new number, please transfer RM..." impersonation scams.
+SCAM_NEW_NUMBER = (
+    r"\b(?:new\s+(?:phone\s+)?number|my\s+phone\s+(?:broke|is\s+broken|was\s+stolen|fell|is\s+lost|died)|"
+    r"lost\s+my\s+phone|changed\s+my\s+number|nombor\s+baru|telefon\s+(?:rosak|hilang)|"
+    r"tukar\s+nombor)\b|(?:নতুন\s*নম্বর|ফোন\s*নষ্ট)"
+)
+SCAM_MONEY_REQUEST = (
+    r"\b(?:transfer|send|bank\s?in|pay|lend|pinjam(?:kan)?|pindah(?:kan)?|hantar(?:kan)?|bayar(?:kan)?|"
+    r"masukkan)\b.{0,40}?(?:" + _MONEY + r"|\bmoney\b|\bduit\b|\bwang\b|\baccount\b|\bakaun\b)"
+    r"|(?:টাকা\s*(?:পাঠাও|পাঠান|দাও))"
+)
+SCAM_FAMILY_ADDRESS = (
+    r"^\W*(?:hi\s+|hey\s+|hello\s+)?(?:mum|mom|mommy|mother|dad|daddy|father|mak|mama|ibu|ayah|abah|papa|"
+    r"bro|sis|uncle|auntie|aunty|grandma|grandpa|nenek|atuk|ammu|abbu|আম্মু|আব্বু)\b"
+)
+
 # Fake bill / toll / fine / parcel-fee messages ("smishing"), common in the US, UK and Malaysia.
 SCAM_BILL_SUBJECT = (
     r"\b(?:unpaid|outstanding|overdue|pending|unsettled)\s+(?:\w+\s+){0,2}?"
@@ -770,8 +786,13 @@ class DetectionModels:
                 r"(ক্লিক|যাচাই|নিশ্চিত|লগইন|লিংক)"
             ),
         }
+        # "Reply YES to confirm" (appointments, bookings, deliveries) is a normal SMS
+        # reply request, not a request to click or verify, unless a link is also present.
+        pattern_text = lowered if has_url else re.sub(
+            r"\b(?:reply|balas|text|sms)\s+[\"'\u201c]?(?:yes|y|ok|1|ya)[\"'\u201d]?\s+(?:to|untuk)\s+(?:confirm|sahkan)\b",
+            " ", lowered)
         for reason, pattern in patterns.items():
-            if re.search(pattern, lowered):
+            if re.search(pattern, pattern_text):
                 reasons.append(f"The message contains {reason}")
         risk_floors = [min(round(probability * 100), 25)]
         indicator_count = len(reasons)
@@ -818,6 +839,15 @@ class DetectionModels:
                     "(unlicensed betting promotions are illegal in Malaysia and Singapore and often lead to deposit scams)"
                 )
                 risk_floors.append(75)
+            new_number = re.search(SCAM_NEW_NUMBER, lowered)
+            money_request = re.search(SCAM_MONEY_REQUEST, lowered)
+            if new_number and money_request:
+                family = re.search(SCAM_FAMILY_ADDRESS, lowered)
+                reasons.append(
+                    "The sender claims to be someone you know on a new number and asks for money "
+                    "(a common impersonation scam; call the person on their old number first)"
+                )
+                risk_floors.append(85 if family else 75)
             hold = re.search(SCAM_PAYMENT_HOLD, lowered)
             activate = re.search(SCAM_PAYMENT_ACTIVATE, lowered)
             free_support = re.search(FREE_MAIL_SUPPORT, lowered)
