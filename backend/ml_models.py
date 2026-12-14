@@ -51,6 +51,15 @@ TRUSTED_DOMAINS = {
     "flutter.dev",
     "upm.edu.my",
     "maybank2u.com.my",
+    # Banks and payment providers (their own subdomains such as secure.<bank> are legitimate).
+    "maybank.com", "cimb.com.my", "cimbclicks.com.my", "cimb.com", "publicbank.com.my", "pbebank.com",
+    "rhbgroup.com", "hlb.com.my", "ambank.com.my", "ambankgroup.com", "bankislam.com", "bankrakyat.com.my",
+    "bsn.com.my", "affinbank.com.my", "alliancebank.com.my", "uob.com.my", "ocbc.com.my", "hsbc.com.my",
+    "bnm.gov.my", "paynet.my", "duitnow.my", "touchngo.com.my", "boost.com.my", "grab.com",
+    "dbs.com.sg", "dbs.com", "ocbc.com", "uob.com.sg", "mas.gov.sg", "hit-pay.com", "paynow.sg",
+    "bankofamerica.com", "chase.com", "wellsfargo.com", "citi.com", "capitalone.com", "usbank.com",
+    "hsbc.com", "barclays.co.uk", "paypal.com", "stripe.com", "wise.com", "venmo.com", "cash.app",
+    "shopee.com.my", "lazada.com.my", "amazon.com",
 }
 
 KNOWN_BRANDS = {
@@ -146,13 +155,30 @@ def url_features(value):
     ]
 
 
+# Second-level registry labels under country codes (example.gov.my, example.com.au,
+# example.co.uk, example.gc.ca). A production deployment should use the Public Suffix List.
+SECOND_LEVEL_LABELS = {
+    "com", "net", "org", "edu", "gov", "co", "ac", "mil", "sch", "nic", "biz", "or", "ne", "go",
+    "gob", "govt", "gc", "info", "name", "per", "nhs", "police", "ltd", "plc", "asn", "id", "web",
+}
+
+
+# Government, academic and military second levels: registration is restricted, so scammers cannot buy them.
+RESTRICTED_SECOND_LEVEL = {"gov", "edu", "ac", "mil", "gc", "go", "govt", "gob", "nhs", "police", "sch"}
+REPUTABLE_SECOND_LEVEL = {
+    "com.au", "net.au", "org.au", "co.uk", "org.uk", "co.jp", "ne.jp", "or.jp", "com.my", "net.my", "org.my",
+    "com.sg", "net.sg", "org.sg", "co.nz", "com.hk", "co.in", "com.cn", "co.za", "co.kr", "com.tw",
+    "com.bd", "co.id", "com.ph", "co.th", "com.vn",
+}
+
+
 def registered_domain(host):
     parts = host.lower().strip(".").split(".")
     if len(parts) <= 2:
         return ".".join(parts)
     # Covers the common country-code pattern used by this project (for example,
     # example.com.my). A production deployment should use the Public Suffix List.
-    if len(parts[-1]) == 2 and parts[-2] in {"com", "net", "org", "edu", "gov"}:
+    if len(parts[-1]) == 2 and parts[-2] in SECOND_LEVEL_LABELS:
         return ".".join(parts[-3:])
     return ".".join(parts[-2:])
 
@@ -532,7 +558,20 @@ class DetectionModels:
             risk_floors.append(75)
             reasons.append("The link uses an IP address instead of a recognizable domain")
         matched = [word for word in SUSPICIOUS_WORDS if word in lowered]
-        if host.count(".") >= 3:
+        # Count labels in front of the registered domain, ignoring "www"/"m", so that
+        # www.kwap.gov.my or www.choice.com.au are not treated as deep subdomains.
+        # Only under well-run country registries (gov.my, com.au, co.uk, ...); obscure
+        # ccTLD second levels such as com.et or com.ss are abused by phishing kits and keep the old count.
+        subdomain_labels = host_labels[: max(0, len(host_labels) - len(domain.split(".")))]
+        subdomain_labels = [label for label in subdomain_labels if label not in ("www", "m")]
+        domain_suffix = ".".join(domain.split(".")[1:])
+        reputable_suffix = (
+            domain_suffix in REPUTABLE_SECOND_LEVEL
+            or (len(domain.split(".")) == 3 and domain.split(".")[1] in RESTRICTED_SECOND_LEVEL)
+            or len(domain.split(".")) == 2
+        )
+        deep_subdomains = len(subdomain_labels) >= 2 if reputable_suffix else host.count(".") >= 3
+        if deep_subdomains and not verified_safe:
             risk_floors.append(45)
             reasons.append("The domain contains an unusually high number of subdomains")
         # Match the shortener's own domain exactly. A substring test matched
@@ -550,7 +589,7 @@ class DetectionModels:
             primary_label
             if re.match(FAKE_TLD_LABEL, primary_label)
             and len(host_labels) >= len(domain.split(".")) + 1
-            and host_labels[0] != "www"
+            and any(label not in ("www", "m") for label in host_labels[: len(host_labels) - len(domain.split("."))])
             else None
         )
         if fake_tld:
@@ -617,13 +656,13 @@ class DetectionModels:
         # Words such as "login" or "update" appear on many legitimate pages.
         # On their own they are reported but do not raise a warning; together
         # with another structural indicator they do.
-        if matched:
+        if matched and not verified_safe:
             risk_floors.append(42 if reasons else 30)
             reasons.append(f"Suspicious terms detected: {', '.join(matched[:3])}")
 
         # A promoted, externally validated model may raise a warning when its
         # score passes the threshold fixed on validation data.
-        if self.url_model_floor and probability >= self.url_threshold:
+        if self.url_model_floor and probability >= self.url_threshold and not verified_safe:
             risk_floors.append(self.url_model_floor)
             reasons.append("The validated URL model rates this website address as likely phishing")
 
