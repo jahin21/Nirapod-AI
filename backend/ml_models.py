@@ -40,7 +40,47 @@ SUSPICIOUS_WORDS = (
     "confirm",
 )
 
-SHORTENERS = ("bit.ly", "tinyurl.com", "t.co", "goo.gl", "ow.ly")
+SHORTENERS = (
+    "bit.ly", "bitly.com", "tinyurl.com", "t.co", "goo.gl", "ow.ly", "is.gd", "v.gd", "cutt.ly", "rb.gy",
+    "shorturl.at", "shorturl.asia", "tiny.cc", "t.ly", "s.id", "rebrand.ly", "bl.ink", "buff.ly", "lnkd.in",
+    "u.to", "clck.ru", "qrco.de", "short.io", "shorte.st", "adf.ly", "tiny.one", "surl.li", "urlz.fr",
+    "shrtco.de", "x.gd", "inx.lv", "l.ead.me", "s.free.fr", "chilp.it", "soo.gd", "cli.re", "kutt.it",
+)
+
+# Brands phished often enough to check by name (exact word match only, no fuzzy match), with the
+# domains each brand really uses. A brand's name on any other domain is treated as impersonation.
+PHISHED_BRANDS = {
+    "roblox": {"roblox.com", "rbxcdn.com", "rbx.com"},
+    "netflix": {"netflix.com", "netflix.net", "nflxvideo.net", "nflxext.com", "nflximg.net"},
+    "steam": {"steampowered.com", "steamcommunity.com", "steamstatic.com", "steamgames.com"},
+    "binance": {"binance.com", "binance.us", "bnbstatic.com"},
+    "coinbase": {"coinbase.com", "cbhq.net"},
+    "metamask": {"metamask.io"},
+    "docusign": {"docusign.com", "docusign.net"},
+    "dropbox": {"dropbox.com", "dropboxusercontent.com", "db.tt"},
+    "linkedin": {"linkedin.com", "licdn.com", "lnkd.in"},
+    "icloud": {"icloud.com", "apple.com"},
+    "outlook": {"outlook.com", "live.com", "microsoft.com", "office.com"},
+    "office365": {"office.com", "microsoft.com", "office365.com"},
+    "onedrive": {"onedrive.com", "live.com", "microsoft.com"},
+    "sharepoint": {"sharepoint.com", "microsoft.com"},
+    "nubank": {"nubank.com.br"},
+    "shopee": {"shopee.com", "shopee.com.my", "shopee.co.id", "shopee.sg", "shopee.ph", "shopee.vn", "shopee.co.th", "shopee.tw", "shopee.com.br"},
+    "lazada": {"lazada.com", "lazada.com.my", "lazada.sg", "lazada.co.id", "lazada.co.th", "lazada.com.ph", "lazada.vn"},
+    "tiktok": {"tiktok.com", "tiktokcdn.com", "tiktokv.com"},
+    "telegram": {"telegram.org", "telegram.me", "t.me"},
+}
+# Short or ambiguous bank and service names: matched as a whole word only, in a subdomain or path.
+PATH_BRAND_WORDS = set(PHISHED_BRANDS) | {
+    "paypal", "facebook", "instagram", "whatsapp", "amazon", "apple", "microsoft", "google", "maybank",
+    "bnp", "bnpp", "dkb", "ubs", "hsbc", "cimb", "santander", "barclays", "chase", "wellsfargo", "citibank",
+    "adobe", "dhl", "fedex", "usps", "poslaju", "netbank", "ameli", "sparkasse", "postbank", "commbank",
+}
+CREDENTIAL_WORDS = {
+    "login", "log-in", "logon", "signin", "sign-in", "secure", "account", "verify", "verification", "auth",
+    "sso", "connexion", "update", "confirm", "password", "passwd", "wallet", "recovery", "unlock", "validate",
+    "billing", "payment", "otp", "2fa", "suspended", "identity", "kyc", "seed", "mnemonic",
+}
 
 TRUSTED_DOMAINS = {
     "google.com",
@@ -92,6 +132,10 @@ BRAND_OWNED_DOMAINS = {
     "instagram": {"instagram.com", "cdninstagram.com"},
     "whatsapp": {"whatsapp.com", "whatsapp.net"},
 }
+
+# Every domain that a listed brand itself operates (login.microsoftonline.com, help.netflix.com).
+BRAND_INFRASTRUCTURE = set().union(*BRAND_OWNED_DOMAINS.values(), *PHISHED_BRANDS.values()) - {"t.me", "lnkd.in", "db.tt"}
+
 
 HIGH_RISK_TLDS = {
     "click", "top", "xyz", "zip", "mov", "work", "support", "country",
@@ -546,7 +590,7 @@ class DetectionModels:
         # reputation verdict. Never let it mark an otherwise ordinary URL as
         # suspicious without an observable risk indicator.
         risk_floors = [min(round(probability * 100), 20)]
-        verified_safe = domain in TRUSTED_DOMAINS
+        verified_safe = domain in TRUSTED_DOMAINS or domain in BRAND_INFRASTRUCTURE
 
         try:
             ipaddress.ip_address(host)
@@ -601,7 +645,21 @@ class DetectionModels:
         # Match the shortener's own domain exactly. A substring test matched
         # "t.co" inside "microsoft.com" and similar legitimate hosts.
         is_shortener = any(host == s or host.endswith("." + s) for s in SHORTENERS)
-        if is_shortener and parsed.path.strip("/"):
+        path_token = parsed.path.strip("/")
+        # A one- to three-letter domain name with a single short random code as its whole path
+        # (u.to/JrXhIg, e.vg/seurcorr) is the shape of a link-shortening service.
+        if (
+            not is_shortener
+            and not verified_safe
+            and len(primary_label) <= 3
+            and re.fullmatch(r"[A-Za-z0-9_-]{4,14}", path_token or "")
+            # A random code mixes digits or upper and lower case; plain words (/feed, /data) do not.
+            and re.search(r"[A-Za-z]", path_token)
+            and (re.search(r"\d", path_token) or (re.search(r"[a-z]", path_token) and re.search(r"[A-Z]", path_token)))
+            and not parsed.query
+        ):
+            is_shortener = True
+        if is_shortener and path_token:
             risk_floors.append(55)
             reasons.append("The destination is hidden behind a URL-shortening service")
         if host.startswith("xn--") or ".xn--" in host:
@@ -676,6 +734,62 @@ class DetectionModels:
                     f"The domain resembles {brand.title()} but is not its official domain"
                 )
                 break
+
+        if not verified_safe and not any("resembles" in r for r in reasons):
+            labels_and_parts = {part for label in host_labels for part in {label, *label.split("-")} if part}
+            for brand, owned_domains in PHISHED_BRANDS.items():
+                if domain in owned_domains or any(host == d or host.endswith("." + d) for d in owned_domains):
+                    continue
+                # Whole label or hyphen part, optionally followed by digits (roblox.ly, nubank01.netlify.app);
+                # longer words that merely start with the brand (steamcharts, netflixtechblog) are not matched.
+                if any(part == brand or re.fullmatch(re.escape(brand) + r"\d{1,4}", part) for part in labels_and_parts):
+                    risk_floors.append(75)
+                    reasons.append(f"The address uses the name {brand.title()} but is not a {brand.title()} website")
+                    break
+
+        # A brand name in a subdomain or in the path, together with a sign-in or account word, on a
+        # domain that does not belong to that brand (sso-auth.com/.../facebook_secure_account).
+        if not verified_safe:
+            sub_labels = host_labels[: max(0, len(host_labels) - len(domain.split(".")))]
+            path_text = (parsed.path or "") + " " + (parsed.query or "")
+            sub_tokens = [t for t in re.split(r"[^a-z0-9]+", " ".join(sub_labels).lower()) if t]
+            path_tokens = [t for t in re.split(r"[^a-z0-9]+", path_text.lower()) if t]
+            tokens = sub_tokens + path_tokens
+            host_tokens = [t for t in re.split(r"[^a-z0-9]+", host.lower()) if t]
+            article_like = any(len(seg.split("-")) >= 5 for seg in (parsed.path or "").split("/"))
+            brand_hit = next(
+                (b for b in PATH_BRAND_WORDS for t in tokens
+                 if t == b or (len(b) >= 4 and t.startswith(b) and len(t) <= len(b) + 6)),
+                None,
+            )
+            owned = BRAND_OWNED_DOMAINS.get(brand_hit, set()) | PHISHED_BRANDS.get(brand_hit, set())
+            if brand_hit and KNOWN_BRANDS.get(brand_hit):
+                owned = owned | {KNOWN_BRANDS[brand_hit]}
+            brand_domain = brand_hit and (domain in owned or brand_hit in domain.split(".")[0])
+            credential_hit = any(
+                t in CREDENTIAL_WORDS or any(t.startswith(w) and len(t) <= len(w) + 4 for w in CREDENTIAL_WORDS if len(w) >= 5)
+                for t in tokens + host_tokens
+            )
+            # In a path, a brand and a sign-in word also appear in articles and forum questions
+            # (/questions/1/paypal-login-api), so a path mention counts only on a script page
+            # (.php, .html) or when the host itself carries sign-in words (sso-auth.com).
+            def _brand_in(ts):
+                return any(t == brand_hit or (len(brand_hit) >= 4 and t.startswith(brand_hit) and len(t) <= len(brand_hit) + 6) for t in ts)
+            script_page = bool(re.search(r"\.(php|html?|aspx?|jsp)$", (parsed.path or "").lower()))
+            host_credential = any(t in CREDENTIAL_WORDS for t in host_tokens)
+            placed = brand_hit and (_brand_in(sub_tokens) or (_brand_in(path_tokens) and (script_page or host_credential)))
+            if placed and credential_hit and not brand_domain and not article_like:
+                risk_floors.append(62)
+                reasons.append(
+                    f"The address puts the name {brand_hit.upper() if len(brand_hit) <= 4 else brand_hit.title()} next to "
+                    "sign-in or account words on a website that does not belong to it"
+                )
+            # Free website builders: a brand or sign-in page there is rarely genuine.
+            if threat_intel.on_platform(normalized) and (brand_hit or credential_hit):
+                risk_floors.append(58)
+                reasons.append(
+                    "The page is hosted on a free website-building service and uses a brand name or sign-in words"
+                )
 
         # Words such as "login" or "update" appear on many legitimate pages.
         # On their own they are reported but do not raise a warning; together

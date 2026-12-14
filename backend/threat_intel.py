@@ -34,6 +34,13 @@ PLATFORMS = (
     "mailchimpsites.com", "sharepoint.com", "translate.goog", "googleapis.com", "surge.sh", "fly.dev", "railway.app",
     "deno.dev", "ngrok.io", "ngrok-free.app", "trycloudflare.com", "yolasite.com", "site123.me", "webnode.page",
     "tilda.ws", "start.page", "linktr.ee", "telegra.ph", "typedream.app", "ukit.me", "lovable.app", "bolt.host",
+    # More free hosting and website-builder services seen hosting phishing kits.
+    "amplifyapp.com", "amplify.app", "beget.app", "uber.space", "wpdns.site", "fwh.is", "webdirecto.com",
+    "wcomhost.com", "rf.gd", "epizy.com", "infinityfreeapp.com", "free.nf", "great-site.net", "42web.io",
+    "byethost.com", "weeblysite.com", "wixstudio.com", "my.canva.site", "codesandbox.io", "csb.app",
+    "stackblitz.io", "pantheonsite.io", "kinsta.cloud", "myshopify.com", "hostingersite.com", "webcindario.com",
+    "altervista.org", "tripod.com", "freehostia.com", "ucoz.net", "github.dev", "gitlab.io", "bitbucket.io",
+    "pythonanywhere.com", "vercel.sh", "cyclic.app", "render.com", "qrcodechimp.page", "sites.google.com",
 )
 
 
