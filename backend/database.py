@@ -8,10 +8,19 @@ from datetime import datetime, timedelta, timezone
 from contextlib import contextmanager
 from pathlib import Path
 
+import threading
+
 try:
     import psycopg
 except ImportError:  # Local SQLite development does not require psycopg.
     psycopg = None
+
+try:
+    # Reusing connections avoids a new TLS handshake to the database on every
+    # request (about 1-2 s per request on the free hosting tier).
+    from psycopg_pool import ConnectionPool
+except ImportError:
+    ConnectionPool = None
 
 INTEGRITY_ERRORS = (
     (sqlite3.IntegrityError, psycopg.IntegrityError)
@@ -112,6 +121,36 @@ def database_name():
     return "postgresql" if USING_POSTGRES else "sqlite"
 
 
+_pool = None
+_pool_failed = False
+_pool_lock = threading.Lock()
+
+
+def _postgres_pool():
+    """A small shared pool; None means fall back to one connection per request."""
+    global _pool, _pool_failed
+    if ConnectionPool is None or _pool_failed or os.getenv("NIRAPOD_DB_POOL", "on").lower() in ("0", "off", "false"):
+        return None
+    if _pool is None:
+        with _pool_lock:
+            if _pool is None:
+                try:
+                    _pool = ConnectionPool(
+                        DATABASE_URL,
+                        min_size=1,
+                        max_size=int(os.getenv("NIRAPOD_DB_POOL_MAX", "5")),
+                        kwargs={"prepare_threshold": None},
+                        check=ConnectionPool.check_connection,
+                        max_idle=300,
+                        timeout=15,
+                        open=True,
+                    )
+                except Exception:
+                    _pool_failed = True
+                    return None
+    return _pool
+
+
 @contextmanager
 def connection():
     if USING_POSTGRES:
@@ -120,6 +159,17 @@ def connection():
                 "DATABASE_URL is PostgreSQL but psycopg is not installed. "
                 "Run pip install -r requirements.txt."
             )
+        pool = _postgres_pool()
+        if pool is not None:
+            with pool.connection() as raw:
+                db = PostgresConnection(raw)
+                try:
+                    yield db
+                    db.commit()
+                except BaseException:
+                    raw.rollback()
+                    raise
+            return
         raw = psycopg.connect(DATABASE_URL, prepare_threshold=None)
         db = PostgresConnection(raw)
         try:

@@ -1857,8 +1857,11 @@ class _OcrScannerScreenState extends State<OcrScannerScreen> {
         _processing = true;
         _status = 'Extracting text from ${file.name}...';
       });
-      final text = await extractTextFromImage(file);
-      if (text.trim().isEmpty) {
+      var text = await extractTextFromImage(file);
+      // The server accepts at most 10,000 characters; very long screenshots
+      // are checked on their first 10,000 characters instead of failing.
+      if (text.length > 10000) text = text.substring(0, 10000);
+      if (text.trim().length < 3) {
         throw Exception(
           'No readable text was found. Try a clearer, full-size screenshot.',
         );

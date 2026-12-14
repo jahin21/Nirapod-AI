@@ -561,6 +561,10 @@ class DetectionModels:
             host,
             )
         )
+        try:
+            parsed.port
+        except ValueError:
+            valid_public_domain = False
         if not valid_public_domain and not host_is_ip:
             return (
                 "inconclusive",

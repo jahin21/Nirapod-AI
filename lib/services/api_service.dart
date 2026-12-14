@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
 class ScanPrediction {
@@ -54,7 +55,61 @@ class ScanPrediction {
 class ApiService {
   ApiService._();
 
-  static String? authToken;
+  // The sign-in token is kept in the Android Keystore-backed secure storage so
+  // the user stays signed in (sessions expire on the server after 7 days).
+  static const _secureStorage = FlutterSecureStorage(
+    aOptions: AndroidOptions(encryptedSharedPreferences: true),
+  );
+  static const _tokenKey = 'nirapod_session_token';
+  static String? _authToken;
+
+  static String? get authToken => _authToken;
+
+  static set authToken(String? value) {
+    _authToken = value;
+    unawaited(_persistToken(value));
+  }
+
+  static Future<void> _persistToken(String? value) async {
+    try {
+      if (value == null) {
+        await _secureStorage.delete(key: _tokenKey);
+      } else {
+        await _secureStorage.write(key: _tokenKey, value: value);
+      }
+    } catch (_) {
+      // Secure storage unavailable: the user simply signs in next time.
+    }
+  }
+
+  /// Restores a saved session. Returns true when the saved token is still valid.
+  static Future<bool> restoreSession() async {
+    String? saved;
+    try {
+      saved = await _secureStorage.read(key: _tokenKey);
+    } catch (_) {
+      return false;
+    }
+    if (saved == null || saved.isEmpty) return false;
+    try {
+      final response = await http
+          .get(
+            Uri.parse('$baseUrl/auth/me'),
+            headers: {'Authorization': 'Bearer $saved'},
+          )
+          .timeout(_startupTimeout);
+      if (response.statusCode == 200) {
+        _authToken = saved;
+        return true;
+      }
+      if (response.statusCode == 401) {
+        await _persistToken(null);
+      }
+    } catch (_) {
+      // Offline or server waking up: keep the token and show the sign-in screen.
+    }
+    return false;
+  }
   static const _startupTimeout = Duration(seconds: 60);
 
   static Map<String, String> get _headers {

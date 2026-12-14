@@ -79,6 +79,9 @@ async def lifespan(_app):
 
 
 _docs_enabled = os.getenv("NIRAPOD_ENABLE_DOCS", "").lower() == "true"
+MAX_DB_INT = 2**63 - 1
+
+
 app = FastAPI(
     title="Nirapod AI API",
     version="1.1.0",
@@ -229,14 +232,26 @@ class WifiSafetyRequest(BaseModel):
         return value
 
 
+def _not_blank(value: str, minimum: int, label: str) -> str:
+    value = value.strip()
+    if len(value) < minimum:
+        raise ValueError(f"{label} must contain at least {minimum} non-space characters.")
+    return value
+
+
 class ReportRequest(BaseModel):
-    report_type: str = Field(min_length=2, max_length=30)
+    report_type: str = Field(pattern="^(website|message|qr_code|other)$")
     content: str = Field(min_length=3, max_length=10000)
     details: str = Field(default="", max_length=2000)
 
 
 class ProfileRequest(BaseModel):
     name: str = Field(min_length=2, max_length=100)
+
+    @field_validator("name")
+    @classmethod
+    def _name_not_blank(cls, value):
+        return _not_blank(value, 2, "Name")
     email: str = Field(
         min_length=5,
         max_length=200,
@@ -252,6 +267,11 @@ class ChangePasswordRequest(BaseModel):
 
 class RegisterRequest(BaseModel):
     name: str = Field(min_length=2, max_length=100)
+
+    @field_validator("name")
+    @classmethod
+    def _name_not_blank(cls, value):
+        return _not_blank(value, 2, "Name")
     email: str = Field(
         min_length=5,
         max_length=200,
@@ -290,6 +310,16 @@ class SupportRequest(BaseModel):
     subject: str = Field(min_length=3, max_length=150)
     message: str = Field(min_length=10, max_length=5000)
 
+    @field_validator("subject")
+    @classmethod
+    def _subject_not_blank(cls, value):
+        return _not_blank(value, 3, "Subject")
+
+    @field_validator("message")
+    @classmethod
+    def _message_not_blank(cls, value):
+        return _not_blank(value, 10, "Message")
+
 
 class SettingsRequest(BaseModel):
     auto_scan_links: bool
@@ -308,6 +338,11 @@ class SettingsRequest(BaseModel):
 
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=4000)
+
+    @field_validator("message")
+    @classmethod
+    def _message_not_blank(cls, value):
+        return _not_blank(value, 1, "Message")
 
 
 def bearer_token(authorization):
@@ -452,6 +487,24 @@ def _valid_emv_payment_qr(payload: str) -> bool:
     return index == len(value) and _crc16_ccitt_false(value[:-4]) == value[-4:].upper()
 
 
+# Schemes that run code or open local files must never be shown as safe.
+DANGEROUS_SCHEME = re.compile(
+    r"^\s*(?:javascript:|vbscript:|data:[a-z]+/[a-z0-9.+-]+[;,]|file:/|intent:|blob:)"
+)
+
+
+def dangerous_scheme_result(source: str):
+    return (
+        "dangerous",
+        85,
+        0.9,
+        [
+            f"This {source} contains a script, embedded page or local-file link instead of a normal website.",
+            "Legitimate links for shops, payments or menus never need this. Do not open it.",
+        ],
+    )
+
+
 def predict_qr_payload(content: str):
     value = content.strip()
     if not value:
@@ -459,9 +512,71 @@ def predict_qr_payload(content: str):
     if _is_http_url(value):
         return models.predict_url(value)
 
-    embedded_url = re.search(r"https?://[^\s]+", value, flags=re.IGNORECASE)
+    lowered = value.lower()
+    if DANGEROUS_SCHEME.match(lowered):
+        return dangerous_scheme_result("QR code")
+    if lowered.startswith("otpauth://"):
+        return (
+            "suspicious",
+            60,
+            0.8,
+            [
+                "This QR code adds a two-factor (authenticator) secret to an app.",
+                "Only scan it on the official website while setting up your own account; "
+                "never scan one that someone sends you.",
+            ],
+        )
+    if lowered.startswith("wifi:"):
+        wifi_type = re.search(r"(?:^|;)t:([^;]*)", value[5:], flags=re.IGNORECASE)
+        ssid = re.search(r"(?:^|;)s:((?:\\;|[^;])*)", value[5:], flags=re.IGNORECASE)
+        name = ssid.group(1).replace("\\;", ";")[:60] if ssid else "unknown"
+        security_type = (wifi_type.group(1) if wifi_type else "").strip().upper()
+        if security_type in ("", "NOPASS", "NONE", "WEP"):
+            return (
+                "suspicious",
+                50,
+                0.8,
+                [
+                    f"This QR code connects to the Wi-Fi network '{name}', which is open or uses obsolete WEP protection.",
+                    "Others on an open network can see unencrypted traffic; avoid banking or passwords on it.",
+                ],
+            )
+        return (
+            "safe",
+            15,
+            0.8,
+            [
+                f"This QR code connects to the Wi-Fi network '{name}' ({security_type or 'encrypted'}).",
+                "Check with staff that this is the real network name before joining.",
+            ],
+        )
+    if re.match(r"^(?:smsto|sms|mmsto):", lowered):
+        number = re.match(r"^(?:smsto|sms|mmsto):([+\d]*)", lowered).group(1)
+        short_code = 3 <= len(number.lstrip("+")) <= 6
+        return (
+            "suspicious" if short_code else "inconclusive",
+            55 if short_code else 30,
+            0.7,
+            [
+                "This QR code prepares a text message to "
+                + (f"the short code {number}, which may be a premium-rate service." if short_code else f"{number or 'a number'}."),
+                "Read the message and number before sending; premium texts can be charged to your phone bill.",
+            ],
+        )
+    if re.match(r"^(?:bitcoin|ethereum|litecoin|tron|usdt|solana|bnb):", lowered):
+        return (
+            "suspicious",
+            55,
+            0.75,
+            [
+                "This QR code requests a cryptocurrency payment.",
+                "Crypto payments cannot be reversed. Only pay if you started the purchase yourself on a site you trust.",
+            ],
+        )
+
+    embedded_url = re.search(r"https?://[^\s;,<>\"']+", value, flags=re.IGNORECASE)
     if embedded_url:
-        return models.predict_url(embedded_url.group(0))
+        return models.predict_url(embedded_url.group(0).rstrip(".)]"))
 
     if value.startswith(("000201", "000202")):
         if _valid_emv_payment_qr(value):
@@ -703,7 +818,9 @@ def scan_url(request: ScanRequest, authorization: str | None = Header(default=No
         return prediction_response(
             "url",
             request.content,
-            models.predict_url(request.content),
+            dangerous_scheme_result("link")
+            if DANGEROUS_SCHEME.match(request.content.lower())
+            else models.predict_url(request.content),
             user["id"],
         )
     except ValueError as error:
@@ -964,7 +1081,7 @@ def history(
         "items": scan_history(
             max(1, min(limit, 1000)),
             user_id=user["id"],
-            offset=max(0, offset),
+            offset=max(0, min(offset, 10_000_000)),
             scan_types=scan_types,
             search=search,
         ),
@@ -975,7 +1092,7 @@ def history(
 @app.delete("/history/{scan_id}")
 def delete_history_item(scan_id: int, authorization: str | None = Header(default=None)):
     user = require_user(authorization)
-    if not delete_scan(user["id"], scan_id):
+    if not 0 < scan_id <= MAX_DB_INT or not delete_scan(user["id"], scan_id):
         raise HTTPException(status_code=404, detail="Scan not found.")
     return {"status": "deleted"}
 
@@ -1168,5 +1285,7 @@ def read_notification(
     authorization: str | None = Header(default=None),
 ):
     user = require_user(authorization)
+    if not 0 < notification_id <= MAX_DB_INT:
+        raise HTTPException(status_code=404, detail="Notification not found.")
     mark_notification_read(user["id"], notification_id)
     return {"status": "updated"}

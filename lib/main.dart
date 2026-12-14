@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'widgets/localized_text.dart';
 import 'screens/core_screens.dart';
+import 'services/api_service.dart';
 import 'services/native_android_service.dart';
 import 'services/theme_controller.dart';
 import 'services/language_controller.dart';
@@ -108,6 +109,16 @@ class _SplashScreenState extends State<SplashScreen>
     )..repeat();
     _fade = const AlwaysStoppedAnimation<double>(1);
     _pages = PageController();
+    _tryRestoreSession();
+  }
+
+  Future<void> _tryRestoreSession() async {
+    final restored = await ApiService.restoreSession();
+    if (!restored || !mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute<void>(builder: (_) => const MainShell()),
+      (_) => false,
+    );
   }
 
   @override
